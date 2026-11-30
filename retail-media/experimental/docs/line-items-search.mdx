@@ -23,9 +23,8 @@ Both endpoints require the `RetailMedia_Campaign_Read` scope.
 
 ## Filters and pagination
 
-A result must be within the accessible demand accounts or supply retailers. For supply search, it must also match `relationship` when you supply that filter.
-
-`campaignIds` and `lineItemIds` are combined with **OR**. A line item matches when its campaign ID is in `campaignIds` or its own ID is in `lineItemIds`, within the search scope above.
+- **Demand search** limits results to accessible accounts in the scope set by `accountIds`. If you provide campaign or line item IDs, a result must also match at least one ID from either list.
+- **Supply search** limits results to the requested `retailerIds` accessible under `supplyAccountId`. A result must also match `relationship` when supplied and at least one ID from either list when you provide campaign or line item IDs.
 
 Omit the optional arrays or send `[]` to leave them unapplied. An ID that cannot be matched contributes no results. If you supply filter IDs and none match, the response is `200 OK` with an empty `data` array. Explicit `null` is invalid for all ID arrays.
 
