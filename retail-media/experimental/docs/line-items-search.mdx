@@ -168,7 +168,7 @@ Supply search requires a `supplyAccountId` and at least one retailer ID in `reta
 | Attribute | Required | Type | Description |
 | --- | --- | --- | --- |
 | `supplyAccountId` | Yes | string | The supply account ID to search from. |
-| `retailerIds` | Yes | array of strings | Retailer IDs to search from. Maximum 1,000 IDs. |
+| `retailerIds` | Yes | array of strings | One or more retailer IDs to filter results by. At least one is required. Maximum 1,000 IDs. |
 | `relationship` | No | string | Filter by supply relationship. Accepted values: `Direct`, `PrivateMarket`, `Network`, `AnyIndirect`. When omitted, all relationships are returned. |
 | `campaignIds` | No | array of strings | Filter results to line items belonging to these campaigns. Maximum 1,000 IDs. |
 | `lineItemIds` | No | array of strings | Filter results to these specific line item IDs. Maximum 1,000 IDs. |
