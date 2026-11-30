@@ -15,7 +15,7 @@ Overdelivery is the portion of delivery that Criteo does not invoice. The report
 - **Endpoint type:** The endpoint is synchronous and returns the report in the same request.
 - **Row limit:** A report can contain up to 600,000 rows.
 - **Date range:** A request can cover up to 31 days.
-- **Data history:** Data starts on October 1, 2026. Earlier days are not available.
+- **Data history:** Data starts on November 1, 2026. Earlier days are not available.
 - **Data availability:** The report only includes consolidated days, whose amounts are final. A day is usually available about four hours after midnight in the advertiser's timezone.
 - **Currency and timezone:** All amounts are in the advertiser's currency, and all days follow the advertiser's timezone. Every response states both. The Standard Reporting API counts days in UTC unless you set its timezone parameter—`timezone` in v2 or `timeZoneId` in the legacy endpoints—so set it to the advertiser's timezone when you compare the two reports.
 - **Required scope:** `MarketingSolutions_Analytics_Read`
