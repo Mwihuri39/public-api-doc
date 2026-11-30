@@ -1344,6 +1344,7 @@
                             "group": "Integration",
                             "pages": [
                               "marketing-solutions/docs/onboarding-to-mpo",
+                              "marketing-solutions/docs/set-up-ad-creatives",
                               "marketing-solutions/docs/mpo-attribution",
                               "marketing-solutions/docs/mpo-latency",
                               "marketing-solutions/docs/mpo-api-integration-best-practices"
