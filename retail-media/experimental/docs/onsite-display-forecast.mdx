@@ -288,6 +288,7 @@ Warnings appear in a `warnings` array next to `data` in a `200 OK` response. If 
 | `forecast-period-adjusted` | The requested period was adjusted to the supported range. A `startDate` before today is set to today. `endDate` is capped at today + 119 days. |
 | `page-type-not-supported` | This page type is not available for this retailer. It has been omitted from the results. |
 | `page-cpm-ignored` | You sent `pageCpm` but `buyType` is not `auction`. The retailer's pricing was used instead. |
+| `blank-keyword-ignored` | You sent a blank keyword in `keywords`. It has been ignored. |
 
 A page type that is left out of `data` always has a warning that explains why.
 
