@@ -83,10 +83,39 @@ curl "https://api.criteo.com/2027-01/retail-media/catalog/products/batch/report/
   -H "Authorization: Bearer <MY_ACCESS_TOKEN>"
 ```
 
-Retry with backoff while `data.attributes.status` is `accepted` or `inProgress`. Stop when it reaches `validated`, `validatedWithErrors`, or `failed`. The token is valid for 4 days.
+```json
+{
+  "data": {
+    "type": "CatalogProductsBatchReport",
+    "id": "ing-a1b2c3d4",
+    "attributes": {
+      "status": "validatedWithErrors",
+      "importRequestTimestamp": "2020-10-02T09:36:32Z",
+      "numberOfProductsInTheBatch": 2,
+      "numberOfProductsUpserted": 1,
+      "numberOfProductsDeleted": 0,
+      "numberOfProductsWithErrors": 1,
+      "numberOfProductsWithWarnings": 0
+    }
+  },
+  "errors": [
+    {
+      "traceId": "56ed4096f96a4944888105468efe0ec9",
+      "type": "validation",
+      "code": "invalid-product-url",
+      "instance": "/2027-01/retail-media/catalog/products/batch/report/ing-a1b2c3d4",
+      "title": "The product URL is invalid.",
+      "detail": "The product URL is not a valid absolute URL",
+      "source": { "productId": "sun-124" }
+    }
+  ]
+}
+```
+
+Counts (`numberOfProducts*`) are JSON numbers. Retry with backoff while `data.attributes.status` is `accepted` or `inProgress`. Stop when it reaches `validated`, `validatedWithErrors`, or `failed`. The token is valid for 4 days.
 
 <Note>
-  `validatedWithErrors` is a terminal state — some products were rejected but the remainder are live. The top-level `errors[]` array contains per-product details: `code`, `title`, `detail`, `type`, `traceId`, `instance`, and `source.productId`.
+  `validatedWithErrors` is a terminal state — some products were rejected but the remainder are live. The top-level `errors[]` array contains per-product details: `code`, `title`, `detail`, `type` (`"validation"` for a product data issue, `"unknown"` for a service failure), `traceId`, `instance`, and `source.productId`. Both `errors[]` and `warnings[]` are omitted when empty.
 </Note>
 
 ---

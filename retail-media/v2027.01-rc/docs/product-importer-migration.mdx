@@ -64,8 +64,77 @@ The `id` path parameter takes the same token value previously passed as `operati
 | `status` values: `ACCEPTED`, `IN_PROGRESS`, `VALIDATED`, `VALIDATED_WITH_ERRORS`, `FAILED` (uppercase) | `accepted`, `inProgress`, `validated`, `validatedWithErrors`, `failed` (camelCase) |
 | `importRequestTimestamp` as epoch milliseconds | ISO-8601 UTC timestamp |
 | `numberOfProducts*` counts as strings | JSON numbers |
-| `errorDetails[]` per product, PascalCase types (e.g. `InvalidProductUrl`) | `errors[]` array; fields: `code`, `title`, `detail`, `type`, `traceId`, `instance`, `source.productId` |
-| `warningDetails[]` array | `warnings[]` array; same structure as errors |
+| `errorDetails[]` and `warningDetails[]` per-product error objects | `errors[]` and `warnings[]` flat arrays; omitted when empty |
+
+**Error and warning field mapping:**
+
+| Preview (`errorDetails[].errors[]`) | 2027-01 (`errors[]` and `warnings[]`) |
+|---|---|
+| `productId` (parent object key) | `source.productId` |
+| `type` — PascalCase name (e.g. `InvalidProductUrl`) | `code` — kebab-case (e.g. `invalid-product-url`), plus `title` |
+| `message` | `detail` |
+| `isServerRelated: false` | `type: "validation"` |
+| `isServerRelated: true` | `type: "unknown"` |
+| — | `traceId` and `instance` (new in 2027-01) |
+
+**Preview report response:**
+
+```json
+{
+  "status": "VALIDATED_WITH_ERRORS",
+  "importRequestTimestamp": 1601631392000,
+  "numberOfProductsInTheBatch": "2",
+  "numberOfProductsUpserted": "1",
+  "numberOfProductsDeleted": "0",
+  "numberOfProductsWithErrors": "1",
+  "numberOfProductsWithWarnings": "0",
+  "errorDetails": [
+    {
+      "productId": "sun-124",
+      "errors": [
+        {
+          "type": "InvalidProductUrl",
+          "message": "The product URL is not a valid absolute URL",
+          "isServerRelated": false
+        }
+      ]
+    }
+  ]
+}
+```
+
+**2027-01 report response:**
+
+```json
+{
+  "data": {
+    "type": "CatalogProductsBatchReport",
+    "id": "eyJhbGciOi...",
+    "attributes": {
+      "status": "validatedWithErrors",
+      "importRequestTimestamp": "2020-10-02T09:36:32Z",
+      "numberOfProductsInTheBatch": 2,
+      "numberOfProductsUpserted": 1,
+      "numberOfProductsDeleted": 0,
+      "numberOfProductsWithErrors": 1,
+      "numberOfProductsWithWarnings": 0
+    }
+  },
+  "errors": [
+    {
+      "traceId": "56ed4096f96a4944888105468efe0ec9",
+      "type": "validation",
+      "code": "invalid-product-url",
+      "instance": "/2027-01/retail-media/catalog/products/batch/report/eyJhbGciOi...",
+      "title": "The product URL is invalid.",
+      "detail": "The product URL is not a valid absolute URL",
+      "source": { "productId": "sun-124" }
+    }
+  ]
+}
+```
+
+Counts (`numberOfProducts*`) change from strings to JSON numbers.
 
 ---
 
@@ -92,7 +161,38 @@ GET https://api.criteo.com/2027-01/retail-media/catalog/stats/merchants/{merchan
 ?last-number-of-hours=24
 ```
 
-The parameter accepts values from 1 to 1000 and defaults to 24 when omitted. `data.id` is the merchant ID and records are at `data.attributes.records[]` with ISO-8601 UTC timestamps.
+The parameter accepts values from 1 to 1000 and defaults to 24 when omitted. The response is a resource with `data.type` = `"MerchantCatalogStatistics"`, `data.id` = the merchant ID, and records at `data.attributes.records[]` with ISO-8601 UTC timestamps and JSON number counters.
+
+```json
+{
+  "data": {
+    "type": "MerchantCatalogStatistics",
+    "id": "129099",
+    "attributes": {
+      "records": [
+        {
+          "startDate": "2026-09-06T00:00:00Z",
+          "endDate": "2026-09-07T00:00:00Z",
+          "total": 125430,
+          "variant": 8021,
+          "displayable": 119004,
+          "nonDisplayable": 6426,
+          "added": 1204,
+          "deleted": 311,
+          "updated": 20877,
+          "blacklisted": 58,
+          "outOfStock": 4390,
+          "missingImage": 12,
+          "missingUrl": 0,
+          "missingPrice": 37,
+          "missingName": 0,
+          "missingDescription": 941
+        }
+      ]
+    }
+  }
+}
+```
 
 <Warning>
   Do not test your migration on Preview after the Stage 1 notice in December 2026 — Preview keeps working until 1 July 2027, but new integrations should target 2027-01 RC directly.
