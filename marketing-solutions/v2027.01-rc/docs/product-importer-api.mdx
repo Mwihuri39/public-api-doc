@@ -21,7 +21,7 @@ This guide walks through the Product Importer API: submit a batch of product ups
 
 [→ `POST /2027-01/marketing-solutions/catalog/products/batch`](/marketing-solutions/v2027.01-rc/reference/catalog/2027-01marketing-solutionscatalogproductsbatch)
 
-Send an `entries` array. Each entry must include a `merchantId`, a `method` (`insert` or `delete`), and for inserts a `product` object with the catalog fields.
+Send an `entries` array. Each entry must include a `merchantId` and a `method` (`insert` or `delete`). For an insert, add a `product` object with the catalog fields. For a delete, set `productId` on the entry to the `id` of the product to remove.
 
 Request bodies and catalog data are identical to the Preview version — no changes to product fields or entry structure.
 
@@ -42,7 +42,7 @@ curl -X POST "https://api.criteo.com/2027-01/marketing-solutions/catalog/product
           "description": "Lightweight trail running shoes",
           "link": "https://example.com/products/PROD-001",
           "imageLink": "https://example.com/images/PROD-001.jpg",
-          "price": "99.99 USD",
+          "price": { "value": "99.99", "currency": "USD" },
           "availability": "in_stock",
           "googleProductCategory": "Apparel & Accessories > Shoes"
         }
