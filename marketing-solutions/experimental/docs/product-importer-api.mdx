@@ -34,7 +34,6 @@ Find below a simplified diagram with the workflow of API calls to post one or mo
 * Use the same value for the Item Group ID **itemGroupId** field to group all product variants. Product variants are similar products that differ from each other only in product details (_**sizes**_, _**color**_, _**material**_, _**pattern**_, _**age range**_, or _**gender**_).
 * The **id** and **itemGroupId** fields must be different, use the **id** field to uniquely identify a single product and use **itemGroupId** to group multiple products as variants.
 * Don't mix up **itemGroupId** and **id** attributes, The **itemGroupId** must be chosen outside of the **id** range. If a product has the same **id** as an existing **itemGroupId** or vice versa, the behavior is undefined and updates on your products may be ignored.
-* Make sure to provide **itemGroupId** information in addition to the **id** when deleting a product variant to avoid any inconsistencies.
 
 ***
 
