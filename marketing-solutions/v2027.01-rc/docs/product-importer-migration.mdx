@@ -3,7 +3,7 @@ title: Migrate the Product Importer API from Preview
 description: What to change in your integration when moving from the Preview Product Importer API to the 2027-01 stable contract.
 ---
 
-The Product Importer API is moving from the `preview` contract to the versioned `2027-01` stable contract. **Preview retires on 1 July 2027.** Every client must be migrated and validated on 2027-01 before that date.
+The Product Importer API is moving from the `Preview` contract to the versioned `2027.01` stable contract. **`Preview` retires on 1 July 2027.** Every client must be migrated and validated on `2027.01` before that date.
 
 Request bodies and catalog data are unchanged — no re-upload of your product catalog is needed. The changes are limited to paths, one response field, and the structure of error and status responses.
 
@@ -38,7 +38,7 @@ POST https://api.criteo.com/2027-01/marketing-solutions/catalog/products/batch
 + { "data": { "type": "CatalogProductsBatchReport", "id": "ing-a1b2c3d4" } }
 ```
 
-The token value itself is unchanged — only the field name and envelope differ. The token has a 4-day lifetime and works on both Preview and 2027-01: a token issued by either version can be used to query the report on the other.
+The token value itself is unchanged — only the field name and envelope differ. The token has a 4-day lifetime and works on both `Preview` and `2027.01`: a token issued by either version can be used to query the report on the other.
 
 ---
 
@@ -68,16 +68,16 @@ The `id` path parameter takes the same token value previously passed as `operati
 
 **Error and warning field mapping:**
 
-| Preview (`errorDetails[].errors[]`) | 2027-01 (`errors[]` and `warnings[]`) |
+| `Preview` (`errorDetails[].errors[]`) | `2027.01` (`errors[]` and `warnings[]`) |
 |---|---|
 | `productId` (parent object key) | `source.productId` |
 | `type` — PascalCase name (e.g. `InvalidProductUrl`) | `code` — kebab-case (e.g. `invalid-product-url`), plus `title` |
 | `message` | `detail` |
 | `isServerRelated: false` | `type: "validation"` |
 | `isServerRelated: true` | `type: "unknown"` |
-| — | `traceId` and `instance` (new in 2027-01) |
+| — | `traceId` and `instance` (new in `2027.01`) |
 
-**Preview report response:**
+**`Preview` report response:**
 
 ```json
 {
@@ -103,7 +103,7 @@ The `id` path parameter takes the same token value previously passed as `operati
 }
 ```
 
-**2027-01 report response:**
+**`2027.01` report response:**
 
 ```json
 {
@@ -167,7 +167,7 @@ The parameter accepts values from 1 to 1000 and defaults to 24 when omitted.
 | Timestamp as string | ISO-8601 UTC timestamps |
 | String counters (14 count fields) | JSON numbers |
 
-**Preview stats response:**
+**`Preview` stats response:**
 
 ```json
 {
@@ -196,7 +196,7 @@ The parameter accepts values from 1 to 1000 and defaults to 24 when omitted.
 }
 ```
 
-**2027-01 stats response:**
+**`2027.01` stats response:**
 
 ```json
 {
@@ -238,8 +238,8 @@ The parameter accepts values from 1 to 1000 and defaults to 24 when omitted.
 - [ ] Update the report path; replace `operation-token` path param with `id`
 - [ ] Update response parsing: data envelope, new status values (`accepted`/`inProgress`/`validated`/`validatedWithErrors`/`failed`), flat errors, ISO-8601 timestamps
 - [ ] Update the statistics path from `/preview/catalog/stats/merchants/{id}` to `/2027-01/marketing-solutions/catalog/stats/merchants/{merchant-id}` and rename `lastNumHours` to `last-number-of-hours`
-- [ ] Test on the RC before the Preview cutoff (1 July 2027)
+- [ ] Test on the RC before the `Preview` cutoff (1 July 2027)
 
 <Warning>
-  Do not test your migration on Preview after the Stage 1 notice in December 2026 — Preview keeps working until 1 July 2027, but new integrations should target 2027-01 RC directly.
+  Do not test your migration on `Preview` after the Stage 1 notice in December 2026 — `Preview` keeps working until 1 July 2027, but new integrations should target `2027.01` RC directly.
 </Warning>

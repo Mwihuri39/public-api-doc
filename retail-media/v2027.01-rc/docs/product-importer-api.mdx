@@ -23,7 +23,7 @@ This guide walks through the Product Importer API: submit a batch of product ups
 
 Send an `entries` array. Each entry must include a `merchantId` and a `method` (`insert` or `delete`). For an insert, add a `product` object with the catalog fields. For a delete, set `productId` on the entry to the `id` of the product to remove.
 
-Request bodies and catalog data are identical to the Preview version — no changes to product fields or entry structure.
+Request bodies and catalog data are identical to the `Preview` version — no changes to product fields or entry structure.
 
 ```bash
 curl -X POST "https://api.criteo.com/2027-01/retail-media/catalog/products/batch" \
