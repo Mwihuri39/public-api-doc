@@ -3,13 +3,13 @@ title: Upload a Product Catalog
 description: How to submit a batch of product updates to Criteo Marketing Solutions and monitor ingestion status.
 ---
 
-This guide walks through the Product Importer API: submit a batch of product upserts or deletes, then retrieve the ingestion report to verify results. By the end, you will have product data live in Criteo's catalog and confirmed through the ingestion summary.
+This guide walks through the Product Importer API: submit a batch of product upserts or deletes, retrieve the ingestion report to verify results, then check the merchant catalog statistics. By the end, you will have product data live in Criteo's catalog, confirmed through the ingestion summary and the catalog statistics.
 
 ---
 
 ## Prerequisites
 
-- **Auth scope**: `MarketingSolutions_Catalog_Manage` (upload), `MarketingSolutions_Catalog_Read` (report) — see [Authentication](/marketing-solutions/v2027.01-rc/docs/authentication)
+- **Auth scope**: `MarketingSolutions_Catalog_Manage` (upload), `MarketingSolutions_Catalog_Read` (report and statistics) — see [Authentication](/marketing-solutions/v2027.01-rc/docs/authentication)
 - **Merchant ID**: the identifier of the merchant whose catalog you are updating — obtainable from your Criteo account team
 - **Product data**: a list of products to upsert or delete, each identified by a unique `id`
 
@@ -19,7 +19,7 @@ This guide walks through the Product Importer API: submit a batch of product ups
 
 ### 1. Submit a product batch
 
-[→ `POST /2027-01/marketing-solutions/catalog/products/batch`](/marketing-solutions/v2027.01-rc/reference/SubmitCatalogProductsBatch)
+[→ `POST /2027-01/marketing-solutions/catalog/products/batch`](/marketing-solutions/v2027.01-rc/reference/catalog/2027-01marketing-solutionscatalogproductsbatch)
 
 Send an `entries` array. Each entry must include a `merchantId`, a `method` (`insert` or `delete`), and for inserts a `product` object with the catalog fields.
 
@@ -74,7 +74,7 @@ The response returns the ingestion identifier in `data.id`. Save this value — 
 
 ### 2. Retrieve the batch report
 
-[→ `GET /2027-01/marketing-solutions/catalog/products/batch/report/{id}`](/marketing-solutions/v2027.01-rc/reference/GetCatalogProductsBatchReport)
+[→ `GET /2027-01/marketing-solutions/catalog/products/batch/report/{id}`](/marketing-solutions/v2027.01-rc/reference/catalog/2027-01marketing-solutionscatalogproductsbatchreport)
 
 Poll using the `id` from step 1. Returns the ingestion status and product counts.
 
@@ -117,6 +117,57 @@ Counts (`numberOfProducts*`) are JSON numbers. Retry with backoff while `data.at
 <Note>
   `validatedWithErrors` is a terminal state — some products were rejected but the remainder are live. The top-level `errors[]` array contains per-product details: `code`, `title`, `detail`, `type` (`"validation"` for a product data issue, `"unknown"` for a service failure), `traceId`, `instance`, and `source.productId`. Both `errors[]` and `warnings[]` are omitted when empty.
 </Note>
+
+---
+
+### 3. Check the merchant catalog statistics
+
+[→ `GET /2027-01/marketing-solutions/catalog/stats/merchants/{merchant-id}`](/marketing-solutions/v2027.01-rc/reference/catalog/2027-01marketing-solutionscatalogstatsmerchants)
+
+Once your batches are processed, check the state of the whole merchant catalog. Set the time window with `last-number-of-hours`: from 1 to 1000, 24 by default.
+
+```bash
+curl "https://api.criteo.com/2027-01/marketing-solutions/catalog/stats/merchants/12345?last-number-of-hours=24" \
+  -H "Authorization: Bearer <MY_ACCESS_TOKEN>"
+```
+
+```json
+{
+  "data": {
+    "type": "MerchantCatalogStatistics",
+    "id": "12345",
+    "attributes": {
+      "records": [
+        {
+          "startDate": "2026-09-06T00:00:00Z",
+          "endDate": "2026-09-07T00:00:00Z",
+          "total": 125430,
+          "variant": 8021,
+          "displayable": 119004,
+          "nonDisplayable": 6426,
+          "added": 1204,
+          "deleted": 311,
+          "updated": 20877,
+          "blacklisted": 58,
+          "outOfStock": 4390,
+          "missingImage": 12,
+          "missingUrl": 0,
+          "missingPrice": 37,
+          "missingName": 0,
+          "missingDescription": 941
+        }
+      ]
+    }
+  }
+}
+```
+
+`data.attributes.records[]` contains one record per time bucket of the requested window. All counters are JSON numbers:
+
+- `added`, `updated`, and `deleted` count the products changed between `startDate` and `endDate`.
+- All other counters (`total`, `displayable`, `nonDisplayable`, `outOfStock`, `missing*`, etc.) give the state of the catalog at `endDate`.
+
+Use the `missing*` counters to see how many products have incomplete data.
 
 ---
 
