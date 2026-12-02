@@ -198,4 +198,3 @@ A successful upload returns HTTP `202` with a non-empty `data.id`. A successful 
 - **Do not send updates for unchanged products**, unless the product is approaching its expiration date.
 - **`id` and `itemGroupId` must be different.** Use `id` to uniquely identify a single product and `itemGroupId` to group products as variants.
 - **`itemGroupId` must be outside the `id` range.** If a product shares an `id` with an existing `itemGroupId` or vice versa, the behavior is undefined and updates may be silently ignored.
-- **Include `itemGroupId` when deleting a product variant** to avoid catalog inconsistencies.
