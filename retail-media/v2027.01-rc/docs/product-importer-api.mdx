@@ -21,9 +21,7 @@ This guide walks through the Product Importer API: submit a batch of product ups
 
 [→ `POST /2027-01/retail-media/catalog/products/batch`](/retail-media/v2027.01-rc/reference/catalog/2027-01retail-mediacatalogproductsbatch)
 
-Send an `entries` array. Each entry must include a `merchantId` and a `method` (`insert` or `delete`). For an insert, add a `product` object with the catalog fields. For a delete, set `productId` on the entry to the `id` of the product to remove.
-
-Request bodies and catalog data are identical to the `Preview` version — no changes to product fields or entry structure.
+Send an `entries` array. Each entry must include a `merchantId` and a `method` (`insert` or `delete`). For an insert, add a `product` object with the catalog fields. Required product fields are `id`, `title`, `link`, `imageLink` and `availability` (`in_stock`, `out_of_stock`, `preorder` or `backorder`). For a delete, set `productId` on the entry to the `id` of the product to remove.
 
 ```bash
 curl -X POST "https://api.criteo.com/2027-01/retail-media/catalog/products/batch" \
@@ -112,10 +110,10 @@ curl "https://api.criteo.com/2027-01/retail-media/catalog/products/batch/report/
 }
 ```
 
-Counts (`numberOfProducts*`) are JSON numbers. Retry with backoff while `data.attributes.status` is `accepted` or `inProgress`. Stop when it reaches `validated`, `validatedWithErrors`, or `failed`. The token is valid for 4 days.
+Counts (`numberOfProducts*`) are JSON numbers. Retry with backoff while `data.attributes.status` is `accepted` or `inProgress`. Stop when it reaches `validated`, `validatedWithErrors`, or `failed`. The report is available for 4 days.
 
 <Note>
-  `validatedWithErrors` is a terminal state — some products were rejected but the remainder are live. The top-level `errors[]` array contains per-product details: `code`, `title`, `detail`, `type` (`"validation"` for a product data issue, `"unknown"` for a service failure), `traceId`, `instance`, and `source.productId`. Both `errors[]` and `warnings[]` are omitted when empty.
+  `validatedWithErrors` is a terminal state — some products were rejected but the remainder were accepted. The top-level `errors[]` array contains per-product details: `code`, `title`, `detail`, `type` (`"validation"` for a product data issue, `"unknown"` for a service failure), `traceId`, `instance`, and `source.productId`. Both `errors[]` and `warnings[]` are omitted when empty.
 </Note>
 
 ---
@@ -173,7 +171,7 @@ Use the `missing*` counters to see how many products have incomplete data.
 
 ## Verify
 
-A successful upload returns HTTP `202` with a non-empty `data.id`. A successful ingestion has `data.attributes.status` of `validated`. A `validatedWithErrors` status indicates partial success — some products were rejected. If `failed`, the entire batch was rejected.
+A successful upload returns HTTP `202` with a non-empty `data.id`. A successful ingestion has `data.attributes.status` of `validated`. A `validatedWithErrors` status indicates partial success — some products were rejected. If `failed`, all products in the batch were rejected. A batch rejected as a whole returns HTTP `400` on upload and has no report.
 
 ---
 
@@ -183,9 +181,13 @@ A successful upload returns HTTP `202` with a non-empty `data.id`. A successful 
 |---|---|
 | Product lifespan without update | 30 days |
 | Maximum `expirationDate` | 1 year from last update |
-| Duplicate product in a single batch | Not allowed — batch is rejected |
+| Products per batch | 1,000 maximum |
+| Merchants per batch | One — all entries must use the same `merchantId` |
+| Duplicate product in a single batch | Not allowed |
 | Batch processing time | Up to 1 hour |
-| Report token lifetime | 4 days |
+| Report lifetime | 4 days |
+
+The upload is rejected immediately with HTTP `400`, and no report is created, if the batch contains duplicate products, more than 1,000 products, more than one merchant, or invalid dates.
 
 ---
 
@@ -194,7 +196,7 @@ A successful upload returns HTTP `202` with a non-empty `data.id`. A successful 
 - **Only update changed products.** This API is not a feed ingestion mechanism — submit requests only for new, updated, or deleted products.
 - **Send updates immediately after a change.** Do not hold updates to group them into a larger batch — send them as soon as the product data changes.
 - **Submit a deletion immediately when a product is removed from your store.** Do not rely on the expiration date — a product approaching expiry may still be displayed even if it is no longer available.
-- **Do not send multiple updates for the same product in a single batch.** The entire batch is rejected if it contains duplicates.
+- **Do not send multiple updates for the same product in a single batch.** The upload is rejected with HTTP `400` if the batch contains duplicates.
 - **Do not send updates for unchanged products**, unless the product is approaching its expiration date.
 - **`id` and `itemGroupId` must be different.** Use `id` to uniquely identify a single product and `itemGroupId` to group products as variants.
 - **`itemGroupId` must be outside the `id` range.** If a product shares an `id` with an existing `itemGroupId` or vice versa, the behavior is undefined and updates may be silently ignored.
