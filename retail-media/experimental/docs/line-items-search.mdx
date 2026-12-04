@@ -127,6 +127,8 @@ The response returns a paginated `data` array of resources with type `DemandAcco
       }
     }
   ],
+  "warnings": [],
+  "errors": [],
   "meta": {
     "count": 1,
     "limit": 50,
@@ -142,6 +144,7 @@ The response returns a paginated `data` array of resources with type `DemandAcco
 | `400` | `missing-request-body` | The request body is missing. |
 | `400` | `missing-account-ids` | `accountIds` is missing or empty. |
 | `400` | `json-serialization-error` | An ID array was set to `null`. |
+| `400` | `too-many-account-ids` | More than 25 account IDs were supplied. |
 | `400` | `too-many-campaign-ids` | More than 1,000 campaign IDs were supplied. |
 | `400` | `too-many-line-item-ids` | More than 1,000 line item IDs were supplied. |
 | `400` | `invalid-offset` | `offset` is less than `0`. |
@@ -227,6 +230,8 @@ The response returns a paginated `data` array of resources with type `SupplyAcco
       }
     }
   ],
+  "warnings": [],
+  "errors": [],
   "meta": {
     "count": 1,
     "limit": 50,
