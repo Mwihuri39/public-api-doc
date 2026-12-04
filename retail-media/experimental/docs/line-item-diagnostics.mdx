@@ -27,6 +27,8 @@ https://api.criteo.com/experimental/retail-media/diagnostics/line-item-checks
 
 Send exactly one resource selector: `line-item-id` or `campaign-id`. A line-item request returns one result. A campaign request returns results for all line items, paginated.
 
+Diagnostics are available only for supported buy types. Requests for unsupported buy types return `400 Bad Request`.
+
 ### Query Parameters
 
 | Parameter | Type | Required | Description |
@@ -270,5 +272,6 @@ Retry the campaign request without `cursor` to retrieve the first page and obtai
 | `400` | `invalid-limit` | The requested campaign page size is outside the supported range of `1` to `25`. |
 | `400` | `invalid-cursor` | The cursor is malformed or does not represent a valid continuation position. Request the first page again to obtain a new cursor. |
 | `400` | `invalid-fields` | `fields` contains an unsupported or duplicate optional field. |
+| `400` | `unsupported-buy-type` | Diagnostics are not supported for the selected campaign or line item's buy type. |
 | `401` | — | The caller is not authenticated. |
 | `403` | `not-authorized` | The resource does not exist, has an invalid ID, or the caller cannot access it. |
