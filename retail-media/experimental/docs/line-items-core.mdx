@@ -27,9 +27,9 @@ This endpoint replaces the following type-specific creation routes, which remain
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/line-items/{lineItemId}` | Retrieve a consolidated view of a line item. |
+| `GET` | `/line-items/{line-item-id}` | Retrieve a consolidated view of a line item. |
 | `POST` | `/line-items` | Create a line item and optionally set its adaptive default bid. |
-| `PATCH` | `/line-items/{lineItemId}` | Update core settings, the adaptive default bid, or both. |
+| `PATCH` | `/line-items/{line-item-id}` | Update core settings, the adaptive default bid, or both. |
 
 ## Get a Line Item
 
@@ -56,7 +56,10 @@ All attributes below are nested under `data.attributes`.
 | `core` | object | Core line item fields. Same shape as the `line-item` resource attributes returned by [Create](#create-a-line-item-core) and [Update](#update-a-line-item-core), always present when the request succeeds. |
 | `targeting` | object | Targets configured for the line item. See [Targeting](/retail-media/experimental/docs/line-item-targets#target-attributes) for the `targets[]` field descriptions. |
 | `adContent` | object | Ad content associated with the line item. Omitted only when both `products` and `creatives` are unavailable. |
-| `adContent.products` | object | Products in the line item's product pool. Same shape as the resource described in [Line Item Products](/retail-media/experimental/docs/line-item-products#request-attributes), with `approvalStatus` populated on each product. |
+| `adContent.products` | object | Products in the line item's product pool. |
+| `adContent.products.productType` | string | Type of products: `DisplayProduct` or `SponsoredProduct`. |
+| `adContent.products.displayProductDetails[]` | array | Display products, each with a `productId` and an `approvalStatus`. |
+| `adContent.products.sponsoredProductDetails[]` | array | Sponsored products, each with a `productId` and a `status`: `Active`, `Inactive`, `Expired`, `Removed` or `Deleted`. |
 | `adContent.creatives` | object | Creatives associated with the line item. Same shape as the resource described in [Line Item Creatives](/retail-media/experimental/docs/line-item-creatives#response-attributes), with `approvalStatus` populated on each creative. |
 
 **Sample Request**
@@ -91,6 +94,7 @@ curl -L -X GET \
         },
         "serveToOptOutUser": false,
         "onsiteDisplayDetails": {
+          "onsiteDisplayBuyType": "Auction",
           "auctionDetails": {
             "isDynamicMatch": true
           }
@@ -201,14 +205,16 @@ https://api.criteo.com/experimental/retail-media/line-items
 | `lineItemName` | Yes | Display name of the line item. It must be unique within the campaign and contain 2–255 characters after trimming. |
 | `retailerId` | Yes | External ID of the retailer associated with the line item. If the campaign specifies a retailer, the line-item retailer must match it. |
 | `campaignId` | Yes | External ID of the existing campaign that owns the line item and determines which type-specific details object is accepted. |
-| `defaultBid` | No | The default adaptive bid before targeting multipliers, in the line item's currency. Must be greater than `0` and less than `10000000000`. |
+| `lineItemType` | Yes | Type of line item: `SponsoredProduct` or `OnsiteDisplay`. Must match the type of the campaign. |
+| `defaultBid` | No | The default adaptive bid before targeting multipliers, in the line item's currency. Must be greater than `0` and less than `10000000000`. Omit or set to `null` to leave the bid unset. |
 | `serveToOptOutUser` | No | Whether ads can serve to users who opted out of personalization. |
+| `onsiteDisplayDetails.onsiteDisplayBuyType` | Yes, with `onsiteDisplayDetails` | Buy type of the line item. Must match the buy type of the campaign. Only `Auction` is supported. |
 | `onsiteDisplayDetails.isPaused` | No | Whether the Onsite Display line item is created paused. Defaults to `false`. |
 | `onsiteDisplayDetails.auctionDetails.isDynamicMatch` | No | Initial Onsite Display Auction-specific setting. Determines whether to replace manual SKU curation by serving only products relevant to the page context. |
 
 The resource `type` is `LineItem`. Do not send response-only fields such as `lineItemId`, `type`, `budgetStatus`, or `effectiveFlightDates` inside `attributes`.
 
-Omit `onsiteDisplayDetails` for Sponsored Products campaigns.
+Omit `onsiteDisplayDetails` when `lineItemType` is `SponsoredProduct`.
 
 **Sample Request**
 
@@ -220,9 +226,11 @@ Omit `onsiteDisplayDetails` for Sponsored Products campaigns.
       "lineItemName": "Back-to-school display",
       "retailerId": "12345",
       "campaignId": "987654321",
+      "lineItemType": "OnsiteDisplay",
       "defaultBid": 3.5,
       "serveToOptOutUser": false,
       "onsiteDisplayDetails": {
+        "onsiteDisplayBuyType": "Auction",
         "isPaused": false,
         "auctionDetails": {
           "isDynamicMatch": true
@@ -264,6 +272,7 @@ All attributes below are nested under `data.attributes`. The response includes t
       },
       "serveToOptOutUser": false,
       "onsiteDisplayDetails": {
+        "onsiteDisplayBuyType": "Auction",
         "auctionDetails": {
           "isDynamicMatch": true
         }
@@ -302,7 +311,7 @@ Updates an existing line item. This is a partial update: only the fields include
 
 <EndpointBadge method="patch">
 ```http
-https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}
+https://api.criteo.com/experimental/retail-media/line-items/{line-item-id}
 ```
 </EndpointBadge>
 
@@ -316,10 +325,12 @@ https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}
 
 | Attribute | Description |
 | --- | --- |
+| `lineItemType` | Required. Must match the current type of the line item: `SponsoredProduct` or `OnsiteDisplay`. The type cannot be changed. |
 | `lineItemName` | New display name. Must be unique within the campaign and contain 2–255 characters after trimming. |
 | `isPaused` | Set to `true` to pause the line item or `false` to unpause it. |
-| `defaultBid` | The default adaptive bid before targeting multipliers, in the line item's currency. Must be greater than `0` and less than `10000000000`. |
+| `defaultBid` | The default adaptive bid before targeting multipliers, in the line item's currency. Must be greater than `0` and less than `10000000000`. Omit or set to `null` to leave the bid unchanged. |
 | `serveToOptOutUser` | Whether ads can serve to users who opted out of personalization. |
+| `onsiteDisplayDetails.onsiteDisplayBuyType` | Required when you send `onsiteDisplayDetails`. Must match the current buy type of the line item, which cannot be changed. Only `Auction` is supported. |
 | `onsiteDisplayDetails.auctionDetails.isDynamicMatch` | Onsite Display Auction-specific. Determines whether to replace manual SKU curation by serving only products relevant to the page context. |
 
 The resource `type` is `LineItem`. Do not send response-only fields such as `lineItemId`, `type`, `budgetStatus`, or `effectiveFlightDates` inside `attributes`.
@@ -332,11 +343,13 @@ The resource `type` is `LineItem`. Do not send response-only fields such as `lin
     "type": "LineItem",
     "attributes": {
       "lineItemName": "Back-to-school display — extended",
+      "lineItemType": "OnsiteDisplay",
       "isPaused": true,
       "defaultBid": 4.2,
       "onsiteDisplayDetails": {
+        "onsiteDisplayBuyType": "Auction",
         "auctionDetails": {
-          "isDynamicMatch": false
+          "isDynamicMatch": true
         }
       }
     }
@@ -368,6 +381,7 @@ The response attributes are the same as for [Create](#create-a-line-item-core).
       },
       "serveToOptOutUser": false,
       "onsiteDisplayDetails": {
+        "onsiteDisplayBuyType": "Auction",
         "auctionDetails": {
           "isDynamicMatch": true
         }
