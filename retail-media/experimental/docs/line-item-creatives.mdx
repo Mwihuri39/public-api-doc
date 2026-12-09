@@ -366,6 +366,7 @@ This endpoint does not support partial success. When one or more creative fail v
 | `400` | `invalid-creative-type` | The requested `creativeType` does not match the line item buy type, or its corresponding details object was not supplied. |
 | `400` | `creative-unavailable` | A creative is not available to the line item's account or retailer. |
 | `400` | `invalid-media-type` | The submitted creatives have different media types or do not match the line item's media type. |
+| `400` | `creative-template-not-supported` | The creative's template is not supported. Templates with collection images or collection text are not supported. |
 | `400` | `invalid-product-collection-products` | A Creative Product Collection contains the same product ID more than once. |
 | `400` | `invalid-product-id` | A Creative Product Collection contains a product that is not available in the retailer catalog. |
 | `400` | `product-collection-requirements-unmet` | A Creative Product Collection does not meet the creative's format requirements. |
