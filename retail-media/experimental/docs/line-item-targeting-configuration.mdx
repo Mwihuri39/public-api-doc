@@ -41,8 +41,8 @@ Use [Get Targeting Configuration](#get-targeting-configuration) to read a line i
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| **GET** | `/retail-media/line-items/{lineItemId}/targeting-configuration` | Retrieves the targeting configuration for a line item |
-| **PATCH** | `/retail-media/line-items/{lineItemId}/targeting-configuration` | Updates the targeting configuration for a line item |
+| **GET** | `/retail-media/line-items/{line-item-id}/targeting-configuration` | Retrieves the targeting configuration for a line item |
+| **PATCH** | `/retail-media/line-items/{line-item-id}/targeting-configuration` | Updates the targeting configuration for a line item |
 
 ***
 
@@ -57,7 +57,7 @@ Retrieves the targeting configuration for the specified line item.
 
 <EndpointBadge method="get">
 ```http
-https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}/targeting-configuration
+https://api.criteo.com/experimental/retail-media/line-items/{line-item-id}/targeting-configuration
 ```
 </EndpointBadge>
 
@@ -65,12 +65,13 @@ https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}/targeti
 
 | Attribute | Type | Required | Description |
 | :-------- | :--- | :------- | :---------- |
-| `lineItemId` | string | Yes | Line item ID. Provided in the URL path. |
+| `line-item-id` | string | Yes | Line item ID. Provided in the URL path. |
 
 ### Response Attributes
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
+| `data.id` | string | ID of the line item the targeting configuration belongs to. |
 | `data.type` | string | Resource type. Always `TargetingConfiguration`. |
 | `data.attributes.conquesting` | object | See [Conquesting Details](#conquesting-details) |
 | `data.attributes.frequencyCapping` | object | See [Frequency Capping Details](#frequency-capping-details) |
@@ -91,6 +92,7 @@ curl -L -X GET \
 ```json
 {
   "data": {
+    "id": "1234567890123456789",
     "type": "TargetingConfiguration",
     "attributes": {
       "conquesting": {
@@ -131,7 +133,7 @@ The request has PATCH semantics: only attributes supplied in the request are upd
 
 <EndpointBadge method="patch">
 ```http
-https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}/targeting-configuration
+https://api.criteo.com/experimental/retail-media/line-items/{line-item-id}/targeting-configuration
 ```
 </EndpointBadge>
 
@@ -139,7 +141,7 @@ https://api.criteo.com/experimental/retail-media/line-items/{lineItemId}/targeti
 
 | Attribute | Type | Required | Description |
 | :-------- | :--- | :------- | :---------- |
-| `lineItemId` | string | Yes | Line item ID in the URL path. |
+| `line-item-id` | string | Yes | Line item ID in the URL path. |
 | `data` | object | Yes | Targeting configuration resource to apply. |
 | `data.type` | string | Yes | Resource type. Set this value to `TargetingConfiguration`. |
 | `data.attributes.conquesting` | object | No | See [Conquesting Details](#conquesting-details). Omit to keep the current value. |
@@ -194,6 +196,7 @@ curl -L -X PATCH \
 ```json
 {
   "data": {
+    "id": "1234567890123456789",
     "type": "TargetingConfiguration",
     "attributes": {
       "conquesting": {
