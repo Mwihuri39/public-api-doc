@@ -287,6 +287,43 @@ The order of values in each data row matches the order of the column names.
 - `intervalSize` is not available in v2. Use `Hour` or `Day` in the `dimensions` array.
 - The report is limited to the two-year rolling data-retention window.
 
+## Errors and warnings
+
+### HTTP status codes
+
+| Status code | Description |
+| --- | --- |
+| `400` | Bad request. The request contains invalid syntax or values. |
+| `403` | You don't have permission to access the advertiser or report. |
+| `429` | The request exceeded the available request limit. |
+| `500` | An internal server error occurred. |
+| `502` | The report service couldn't complete the request for an asynchronous report. |
+
+### Validation errors
+
+| Error code | Status code | Description |
+| --- | --- | --- |
+| `not-authorized` | `403` | You don't have the required permissions to generate the report or access the report job. |
+| `required-field` | `400` | A required field is missing or empty: `advertiserId`, `startDate`, `endDate`, `dimensions`, or `metrics`. |
+| `invalid-request-field` | `400` | A request field contains an invalid value or type. |
+| `too-many-filter-ids` | `400` | `campaignIds`, `adSetIds`, or `sellerIds` contains more than 10 values. |
+| `advertiser-is-not-int` | `400` | `advertiserId` isn't a valid integer identifier. |
+| `filter-id-is-not-int` | `400` | A campaign, ad set, or seller filter contains an invalid integer identifier. |
+| `unsupported-dimensions` | `400` | `dimensions` contains an unsupported value. |
+| `duplicate-dimensions` | `400` | `dimensions` contains duplicate values. |
+| `invalid-dimension-combination` | `400` | `dimensions` must include exactly one of `hour`, `day`, `month`, or `year`. |
+| `invalid-metrics` | `400` | `metrics` contains an unsupported metric or a metric that isn't available yet. |
+| `duplicate-metrics` | `400` | `metrics` contains duplicate values. |
+| `invalid-start-date` | `400` | `startDate` is in the future for the requested time zone. |
+| `invalid-date-range` | `400` | `startDate` is later than `endDate`. |
+| `invalid-time-interval` | `400` | The reporting interval is longer than 31 days when using the `hour` dimension. |
+| `invalid-query` | `400` | The time zone is invalid, or the request data is missing. |
+| `unsupported-file-format` | `400` | The requested `format` isn't supported. Supported formats are `csv` and `json`. |
+| `report-service-error` | `502` | The report service couldn't complete the asynchronous request. |
+| `unhandled-exception` | `500` | The asynchronous report couldn't be created because of an unexpected error. |
+
+If an asynchronous report returns `failure` or `expired`, don't retry the same job. Review the request and create a new report job if needed.
+
 ## Related documentation
 
 - [MPO Standard Reporting API](/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api) — For the legacy Standard Reporting endpoints.
