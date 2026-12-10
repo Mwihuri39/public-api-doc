@@ -1,5 +1,5 @@
 ---
-title: Targeting
+title: Targets
 description: Retrieve, create, update, and delete targets for a line item.
 ---
 
@@ -9,21 +9,15 @@ import { EndpointBadge } from "/snippets/EndpointBadge.jsx";
 
 **Availability:** Available
 
-Targeting defines where and how a line item can serve. Each target has a target type and type-specific details. The Get Targets endpoint retrieves the `ManualKeyword`, `PageType`, and `Category` targets configured for a line item.
+Targeting defines where and how a line item can serve. Each target has a target type and type-specific details. The Get Targets endpoint retrieves all types of targets configured for a line item.
 
-The Create Targets endpoint creates `ManualKeyword`, `PageType`, and `Category` targets for a line item. The Update Targets and Delete Targets endpoints modify or remove those targets in bulk.
-
-<Note>
-  `Geography` targets are supported by the API but not yet documented here.
-</Note>
+The Create Targets endpoint creates all types of targets for a line item. The Update Targets and Delete Targets endpoints modify or remove those targets in bulk.
 
 ***
 
 ## Targeting Types
 
 All endpoints use Target resources. A target's `targetType` determines the one target details object it contains. A target must contain exactly one details object that matches its `targetType`.
-
-**Because new targeting types will be released in the future, clients must tolerate unexpected enum values for `targetType`. This should be accomplished by mapping unexpected values to `Unknown` and filtering them out of subsequent operations.**
 
 Bid multipliers are supported only on non-negative targets. For ManualKeyword targets, bid multipliers are matched using the retailer's default language.
 
@@ -33,7 +27,7 @@ Create, Update, and Delete requests can contain up to 100 targets, may mix targe
 
 | Attribute | Type | Description |
 | :-------- | :--- | :---------- |
-| `targetType` | enum | Target type: `ManualKeyword`, `PageType`, or `Category`. |
+| `targetType` | string | See [Target Type Details](#target-type-details) |
 | `negative` | boolean | Whether the target excludes matching inventory. |
 | `bidMultiplier` | number or null | Bid multiplier for a non-negative target. |
 | `approvalStatus` | enum | Response-only approval status: `Unknown`, `Approved`, `AutoApproved`, `InReview`, `Rejected`, `AutoRejected`, or `Unsubmitted`. |
@@ -42,9 +36,12 @@ Create, Update, and Delete requests can contain up to 100 targets, may mix targe
 
 | Target type | Details object | Attributes and options |
 | :---------- | :------------- | :--------------------- |
-| `ManualKeyword` | `manualKeywordTargetDetails` | `keywordInput` (string): manual keyword used for targeting. `matchType` (enum): `Exact` or `Broad`. |
+| `ManualKeyword` | `manualKeywordTargetDetails` | `keywordInput` (string): manual keyword used for targeting. `matchType` (enum): `Exact` or `Broad`.  Bid multipliers are matched using the retailer’s default language. |
 | `PageType` | `pageTypeTargetDetails` | `pageType` (enum): `Unknown`, `Search`, `Home`, `Browse`, `Checkout`, `Category`, `ProductDetail`, `Confirmation`, `Merchandising`, `Deals`, `Favorites`, `SearchBar`, `CategoryMenu`, or `AiAssistant`. |
 | `Category` | `categoryTargetDetails` | `categoryId` (string): category used for targeting. `includeChildren` (boolean): whether the target includes child categories. |
+| `Geography`| `geographyTargetDetails`| Partially supported by the API but not yet documented. |
+
+**Because new targeting types will be released in the future, clients must tolerate unexpected values for `targetType`.
 
 ### Target Request Attributes
 
@@ -55,7 +52,7 @@ Create, Update, and Delete use the same request shape:
 | `lineItemId` | string | Yes | Line item ID in the URL path. |
 | `data` | array | No | Target resources to create, update, or delete. |
 | `data[].type` | string | No | Resource type. Set this value to `Target`. |
-| `data[].attributes.targetType` | enum | Yes | Target type: `ManualKeyword`, `PageType`, or `Category`. |
+| `data[].attributes.targetType` | string | Yes | See [Target Type Details](#target-type-details) |
 | `data[].attributes.negative` | boolean | Create: Yes; Update: No; Delete: for `ManualKeyword` and `Category` | Whether the target is negative. It also identifies existing ManualKeyword and Category targets. |
 | `data[].attributes.bidMultiplier` | number or null | No | Optional for Create and Update. Supply it on Update to change or clear the multiplier. Delete does not use it. |
 | `data[].attributes.<details-object>` | object | Yes | Details object matching `targetType`. It identifies the target for Update and Delete. See [Target type details](#target-type-details). |
@@ -93,7 +90,7 @@ The identity fields cannot be changed with Update. To change one, delete the exi
 
 ## Get Targets
 
-Retrieves the `ManualKeyword`, `PageType`, and `Category` targets configured for the specified line item. Use `offset` and `limit` to page through the targets retrieved successfully.
+Retrieves the targets configured for the specified line item. Use `offset` and `limit` to page through the targets retrieved successfully.
 
 **Prerequisites:**
 
@@ -261,7 +258,7 @@ The following example shows a successful response when `ManualKeyword` targets a
 
 ## Create Targets
 
-Creates `ManualKeyword`, `PageType`, and `Category` targets for the specified line item.
+Creates targets for the specified line item.
 
 **Prerequisites:**
 
@@ -444,7 +441,7 @@ The error points to the first requested target, while the valid PageType target 
 
 ## Update Targets
 
-Updates `ManualKeyword`, `PageType`, and `Category` targets for the specified line item.
+Updates targets for the specified line item.
 
 The request has PATCH-like semantics: only mutable fields supplied in the request are updated. See [Identifying targets for Update and Delete](#identifying-targets-for-update-and-delete) for the fields that identify each target and the fields that can be updated.
 
@@ -548,7 +545,7 @@ Update responses can include the following application-level validation errors i
 
 ## Delete Targets
 
-Deletes `ManualKeyword`, `PageType`, and `Category` targets from the specified line item. See [Identifying targets for Update and Delete](#identifying-targets-for-update-and-delete) for how to select targets to delete.
+Deletes targets from the specified line item. See [Identifying targets for Update and Delete](#identifying-targets-for-update-and-delete) for how to select targets to delete.
 
 **Prerequisites:**
 
