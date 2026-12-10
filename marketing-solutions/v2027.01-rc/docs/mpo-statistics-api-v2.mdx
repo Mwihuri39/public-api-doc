@@ -189,6 +189,28 @@ Request only the metrics needed for your report.
 
 Neither `sellerVisits` nor `sellerUniqueUsers` changes with the attribution window.
 
+### Outcome metrics
+
+Outcome metrics follow this naming pattern:
+
+`{type}Pc{N}d[Pv{M}d]{SameSeller|AnySeller}`
+
+- `Pc{N}d` is the post-click attribution window: one, seven, or 30 days.
+- `Pv{M}d` is the optional post-view attribution window: one or seven days, combined with the post-click window.
+- `SameSeller` attributes the event to the same seller as the promoted ad.
+- `AnySeller` attributes the event to any seller.
+
+| Metric family | Metric name pattern |
+| --- | --- |
+| Sale units | `saleUnitsPc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+| Revenue | `revenuePc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+| Conversion rate | `crPc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+| Cost per order | `cpoPc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+| Cost of sale | `cosPc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+| Return on ad spend | `roasPc{N}d[Pv{M}d]{SameSeller or AnySeller}` |
+
+Supported post-click windows are one, seven, and 30 days. Supported post-view windows are one and seven days.
+
 Standard Reporting v2 also supports attribution-specific outcome metrics. The window and seller scope are part of each metric name, using the pattern `{type}Pc{N}d[Pv{M}d]{SameSeller|AnySeller}`. These metrics use Criteo’s standard attribution model, so sales and revenue can differ from legacy Standard Reporting for the same period. The closest match to legacy reporting is `Pc30d` with `AnySeller`. The legacy `clickAttributionPolicy` request field is not used in v2.
 
 ## Understand campaign and ad set IDs
