@@ -218,6 +218,8 @@ Use the following workflow when you create an asynchronous report:
 
 A report can be returned as JSON or CSV.
 
+Rounding depends on the report type. Asynchronous reports round amounts, including cost, revenue, and cost per order, to two decimal places. They round ratios, including conversion rate, cost of sale, and ROAS, to four decimal places. Synchronous reports round every decimal value to four decimal places.
+
 A JSON response contains the requested columns and data rows. For example:
 
 ```json
