@@ -159,15 +159,19 @@ Dimensions define the level of detail in the report. Entity dimensions identify 
 
 | Dimension | Description |
 | --- | --- |
-| `CampaignId` | Marketing campaign ID. Available for MPO Pro. |
-| `AdSetId` | Ad set or buying-entity ID. For Multi-Seller and Single-Seller campaigns, this is the ID that legacy MPO reporting calls `campaignId`. |
-| `SellerId` | Internal seller ID. The seller name is included automatically when this dimension is requested. |
-| `Hour` | Groups the report into hourly time buckets. |
-| `Day` | Groups the report into daily time buckets. |
+| `campaignId` | Marketing campaign ID. Available for MPO Pro. |
+| `adSetId` | Ad set or buying-entity ID. For Multi-Seller and Single-Seller campaigns, this is the ID that legacy MPO reporting calls `campaignId`. |
+| `sellerId` | Internal seller ID. |
+| `hour` | Groups the report into hourly time buckets. |
+| `day` | Groups the report into daily time buckets. |
+| `month` | Groups the report into monthly time buckets. |
+| `year` | Groups the report into yearly time buckets. |
+
+Include exactly one of `hour`, `day`, `month`, or `year` in each request. Reports that use `hour` are limited to 31 days.
+
+The response returns IDs only. Seller, ad set, and campaign names are not included automatically.
 
 There is no `intervalSize` field in v2. Add the required time dimension to the `dimensions` array instead.
-
-When you request `CampaignId`, `AdSetId`, or `SellerId`, the corresponding name is included automatically when available.
 
 ## Choose metrics
 
