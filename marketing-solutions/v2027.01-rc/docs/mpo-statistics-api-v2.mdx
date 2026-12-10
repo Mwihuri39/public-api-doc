@@ -182,12 +182,12 @@ Request only the metrics needed for your report.
 | `impressions` | Number of impressions reported for the selected dimensions and date range. |
 | `clicks` | Number of clicks reported for the selected dimensions and date range. |
 | `cost` | Advertising cost for the selected dimensions and date range. |
-| `sellerVisits` | Visits to seller pages attributed to the selected reporting scope. This metric is additive across compatible time buckets. |
-| `sellerUniqueUsers` | Estimated number of distinct people who visited a seller during the selected reporting period. |
+| `sellerVisits` | Visits to the seller’s pages (seller page, storefront or product page) in the time bucket. Counts all visits, not only visits from Criteo ads, for sellers active in at least one MPO campaign on the day of the visit. Additive across time and sellers. |
+| `sellerUniqueUsers` | Estimated number of distinct users who visited the seller in the time bucket. Not additive across time. Ad set and marketplace totals are the sum of the seller values, so one person who visits three sellers counts three times. |
 
-`sellerUniqueUsers` is a deduplicated metric. Do not add daily or hourly values together to calculate a monthly total, because the same person may appear in more than one time bucket.
+Neither `sellerVisits` nor `sellerUniqueUsers` changes with the attribution window.
 
-MPO Statistics API v2 also supports attribution-specific outcome metrics. These metrics identify their attribution scope in the metric name. The legacy `clickAttributionPolicy` request field is not used in v2.
+Standard Reporting v2 also supports attribution-specific outcome metrics. The window and seller scope are part of each metric name, using the pattern `{type}Pc{N}d[Pv{M}d]{SameSeller|AnySeller}`. These metrics use Criteo’s standard attribution model, so sales and revenue can differ from legacy Standard Reporting for the same period. The closest match to legacy reporting is `Pc30d` with `AnySeller`. The legacy `clickAttributionPolicy` request field is not used in v2.
 
 ## Understand campaign and ad set IDs
 
