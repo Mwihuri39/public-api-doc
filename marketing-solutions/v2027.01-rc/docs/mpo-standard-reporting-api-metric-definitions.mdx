@@ -67,3 +67,30 @@ COS is the cost of sale ratio returned by MPO standard reporting. Use it to comp
 ## ROAS
 
 ROAS is return on ad spend: the revenue generated relative to advertising spend. Use it as the primary efficiency metric when evaluating MPO revenue performance against spend.
+
+
+---
+
+## SellerVisits
+
+`sellerVisits` is the number of visits to seller pages attributed to the selected reporting scope.
+
+Use this metric for seller-level traffic analysis. It is additive across compatible time buckets.
+
+The metric is available in Standard Reporting v2 and is most useful when requested with seller-level dimensions such as `SellerId`.
+
+---
+
+## SellerUniqueUsers
+
+`sellerUniqueUsers` is the estimated number of distinct people who visited a seller during the selected reporting period.
+
+This metric is deduplicated for each seller and time bucket. Do not add daily or monthly values together to calculate a larger-period total, because the same person may appear in more than one time bucket.
+
+The metric is available in Standard Reporting v2 and is most useful when requested with the `SellerId` dimension.
+
+---
+
+## Data retention
+
+Standard Reporting data is available through a two-year rolling retention window.

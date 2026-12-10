@@ -1,0 +1,252 @@
+---
+title: "MPO Statistics API v2"
+sidebarTitle: "Standard Reporting v2"
+---
+
+## Overview
+
+MPO Statistics API v2 provides flexible reporting for marketplace performance. Choose the dimensions and metrics you need, then receive the report immediately or download it when an asynchronous report job is complete.
+
+Use this API to:
+
+- Analyze performance by ad set, seller, or time period.
+- Build seller-facing reports and business intelligence workflows.
+- Monitor seller traffic with `sellerVisits` and `sellerUniqueUsers`.
+- Request only the dimensions and metrics needed for each report.
+
+MPO Statistics API v2 supports JSON and CSV output.
+
+> **Note:** Standard Reporting data is available through a two-year rolling retention window.
+
+## Before you start
+
+Make sure you have:
+
+- Access to the advertiser you want to report on.
+- The `MarketingSolutions_Analytics_Read` scope.
+- The advertiser ID, and any ad set or seller IDs you want to filter on.
+- Dates in `yyyy-MM-dd` format.
+
+For Multi-Seller and Single-Seller campaigns, the ID that legacy MPO reporting calls a campaign is the `AdSetId` in this API. `CampaignId` refers to the marketing campaign and is available for MPO Pro.
+
+## When to use this API
+
+Use MPO Statistics API v2 when you need:
+
+- Seller-level performance reporting.
+- Reporting by ad set, seller, or day.
+- Seller traffic metrics alongside media metrics.
+- A flexible report with only the dimensions and metrics your workflow requires.
+- A synchronous response or an asynchronous export.
+
+The legacy Standard Reporting endpoints remain available with their existing contract. Use v2 when you need the newer dimensions, metrics, and asynchronous seller-reporting workflow.
+
+## Endpoints
+
+The common API prefix is:
+
+```text
+https://api.criteo.com/{version}/marketing-solutions/marketplace-performance-outcomes/stats/
+```
+
+### Run a report synchronously
+
+```http
+POST /report
+```
+
+Runs the report and returns the result in the same response.
+
+Use this option when the report can be returned directly to your application.
+
+### Create an asynchronous report
+
+```http
+POST /seller-reports/export
+```
+
+Creates a report job and returns a `reportId`.
+
+Use this option when you want to download the report after processing is complete.
+
+### Check report status
+
+```http
+GET /report-jobs/{reportId}
+```
+
+Returns the current status of the report job.
+
+The status is typically one of:
+
+- `PENDING` — the report is queued or processing.
+- `DONE` — the report is ready to download.
+
+### Download a completed report
+
+```http
+GET /seller-reports/{reportId}
+```
+
+Downloads the report after its status is `DONE`.
+
+An identical recent request may be served from cache and may return with a `DONE` status immediately.
+
+## Request a report
+
+The request uses the Criteo public API envelope:
+
+```json
+{
+  "data": {
+    "type": "SellerReportRequest",
+    "attributes": {
+      "advertiserId": "123456",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-07",
+      "dimensions": [
+        "AdSetId",
+        "SellerId",
+        "Day"
+      ],
+      "metrics": [
+        "impressions",
+        "clicks",
+        "cost",
+        "sellerVisits",
+        "sellerUniqueUsers"
+      ],
+      "adSetIds": [
+        "789012"
+      ],
+      "sellerIds": [
+        "345678"
+      ],
+      "timezone": "UTC",
+      "format": "json"
+    }
+  }
+}
+```
+
+### Request fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `advertiserId` | string | Yes | Advertiser for which the report is generated. |
+| `startDate` | string | Yes | Start of the reporting interval in `yyyy-MM-dd` format. |
+| `endDate` | string | Yes | End of the reporting interval in `yyyy-MM-dd` format. Both dates are included. |
+| `dimensions` | array | Yes | Dimensions used to define the report grain and time bucket. |
+| `metrics` | array | Yes | Metrics returned in the report. |
+| `campaignIds` | string array | No | Filters by marketing campaign. This filter is available for MPO Pro. |
+| `adSetIds` | string array | No | Filters by ad set. For Multi-Seller and Single-Seller campaigns, these are the IDs that legacy MPO reporting calls campaign IDs. |
+| `sellerIds` | string array | No | Filters by seller. |
+| `timezone` | string | No | Time zone used for time bucketing. The default is `UTC`. Use a Time Zone Database name, such as `Asia/Tokyo`. |
+| `format` | string | No | Report format: `json` or `csv`. The default is `json`. |
+
+You can provide up to 10 values in each of the `campaignIds`, `adSetIds`, and `sellerIds` filters.
+
+## Choose dimensions
+
+Dimensions define the level of detail in the report. Entity dimensions identify what is being reported, while time dimensions define the reporting interval.
+
+| Dimension | Description |
+| --- | --- |
+| `CampaignId` | Marketing campaign ID. Available for MPO Pro. |
+| `AdSetId` | Ad set or buying-entity ID. For Multi-Seller and Single-Seller campaigns, this is the ID that legacy MPO reporting calls `campaignId`. |
+| `SellerId` | Internal seller ID. The seller name is included automatically when this dimension is requested. |
+| `Hour` | Groups the report into hourly time buckets. |
+| `Day` | Groups the report into daily time buckets. |
+
+There is no `intervalSize` field in v2. Add the required time dimension to the `dimensions` array instead.
+
+When you request `CampaignId`, `AdSetId`, or `SellerId`, the corresponding name is included automatically when available.
+
+## Choose metrics
+
+Request only the metrics needed for your report.
+
+| Metric | Description |
+| --- | --- |
+| `impressions` | Number of impressions reported for the selected dimensions and date range. |
+| `clicks` | Number of clicks reported for the selected dimensions and date range. |
+| `cost` | Advertising cost for the selected dimensions and date range. |
+| `sellerVisits` | Visits to seller pages attributed to the selected reporting scope. This metric is additive across compatible time buckets. |
+| `sellerUniqueUsers` | Estimated number of distinct people who visited a seller during the selected reporting period. |
+
+`sellerUniqueUsers` is a deduplicated metric. Do not add daily or hourly values together to calculate a monthly total, because the same person may appear in more than one time bucket.
+
+MPO Statistics API v2 also supports attribution-specific outcome metrics. These metrics identify their attribution scope in the metric name. The legacy `clickAttributionPolicy` request field is not used in v2.
+
+## Understand campaign and ad set IDs
+
+MPO Statistics API v2 follows the standard Commerce Growth object model:
+
+- `CampaignId` identifies the marketing campaign.
+- `AdSetId` identifies the ad set or buying entity below the campaign.
+- `SellerId` identifies the seller.
+
+For Multi-Seller and Single-Seller campaigns, the entity that legacy MPO reporting calls a campaign is represented by `AdSetId` in v2. `CampaignId` is not available for these campaign types.
+
+For MPO Pro, `CampaignId` and `AdSetId` are separate levels and can both be used for reporting.
+
+## Process an asynchronous report
+
+Use the following workflow when you create an asynchronous report:
+
+1. Send a `POST /seller-reports/export` request with the required dimensions, metrics, and date range.
+2. Store the `reportId` returned in the response.
+3. Send `GET /report-jobs/{reportId}` to check the report status.
+4. When the status is `DONE`, send `GET /seller-reports/{reportId}` to download the report.
+5. If the report is still `PENDING`, wait before checking again.
+6. If the report cannot be completed, review the request fields and submit a new report.
+
+## Report response
+
+A report can be returned as JSON or CSV.
+
+A JSON response contains the requested columns and data rows. For example:
+
+```json
+{
+  "columns": [
+    "AdSetId",
+    "SellerId",
+    "Day",
+    "impressions",
+    "clicks",
+    "cost",
+    "sellerVisits",
+    "sellerUniqueUsers"
+  ],
+  "data": [
+    [
+      "789012",
+      "345678",
+      "2026-12-01",
+      14542,
+      48,
+      3.36,
+      512,
+      438
+    ]
+  ],
+  "rows": 1
+}
+```
+
+The order of values in each data row matches the order of the column names.
+
+## Important limitations
+
+- The `campaignIds`, `adSetIds`, and `sellerIds` filters accept up to 10 values each.
+- `sellerUniqueUsers` is an estimated, non-additive metric.
+- The legacy `clickAttributionPolicy` field is not available in v2.
+- `intervalSize` is not available in v2. Use `Hour` or `Day` in the `dimensions` array.
+- The report is limited to the two-year rolling data-retention window.
+
+## Related documentation
+
+- [MPO Standard Reporting API](/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api) — For the legacy Standard Reporting endpoints.
+- [MPO Real-Time Asynchronous API](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api) — For short-window monitoring.
+- [MPO Attribution](/marketing-solutions/v2027.01-rc/docs/mpo-attribution) — For attribution concepts and settings.
