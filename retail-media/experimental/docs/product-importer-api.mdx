@@ -33,7 +33,6 @@ The following diagram provides a high-level overview of the API call sequence fo
 * **Use the same value for the`itemGroupId` field to group all product variants**. Product variants are similar products that differ only in one or more specific product attributes. (`size`, `color`, `material`, `pattern`, `age range`, `gender`, etc.).
 * **The`id` and `itemGroupId` fields must be different**. Use the `id` field to uniquely identify a single product and use `itemGroupId` to group multiple products as variants.
 * **Don't mix up`itemGroupId` and `id` attributes**. The `itemGroupId` must be chosen outside of the `id `range. If a product has the same `id` as an existing `itemGroupId` or vice versa, the behavior is undefined and updates on your products may be ignored.
-* **Make sure to provide`itemGroupId` information** in addition to the `id` when deleting a product variant to avoid any inconsistencies.
 
 ***
 
@@ -1453,11 +1452,29 @@ Defines a product to be inserted or updated.
    </td>
    <td>
     <p>
-     enum (
-     <code>
-      online
-     </code>
-     )
+     string
+    </p>
+   </td>
+  </tr>
+  <tr>
+   <td>
+    <p>
+     <b>
+      excludedChannels
+     </b>
+    </p>
+    <p>
+     _optional_
+    </p>
+   </td>
+   <td>
+    <p>
+     List of channels to exclude for this product. Accepted values: <code>PERF_MEDIA</code>, <code>RM_ONSITE</code>, <code>RM_OFFSITE</code>.
+    </p>
+   </td>
+   <td>
+    <p>
+     array of strings
     </p>
    </td>
   </tr>
@@ -1642,6 +1659,28 @@ Defines a product to be inserted or updated.
    <td>
     <p>
      string
+    </p>
+   </td>
+  </tr>
+  <tr>
+   <td>
+    <p>
+     <b>
+      isBuybox
+     </b>
+    </p>
+    <p>
+     _optional_
+    </p>
+   </td>
+   <td>
+    <p>
+     Flag indicating whether this SKU is currently the Buy Box Winner (BBW) on its Product Detail Page.
+    </p>
+   </td>
+   <td>
+    <p>
+     boolean
     </p>
    </td>
   </tr>
@@ -2745,12 +2784,12 @@ Defines a product to be inserted or updated.
      </b>
     </p>
     <p>
-     _optional_
+     _required_
     </p>
    </td>
    <td>
     <p>
-     Availability status of the item. Accepted values: inStock, preorder, or backorder.
+     Availability status of the item. Accepted values: <code>in_stock</code>, <code>out_of_stock</code>, <code>preorder</code>, <code>backorder</code>.
     </p>
    </td>
    <td>
@@ -3985,7 +4024,7 @@ A batch entry encoding a single non-batch products request.
    </td>
    <td>
     <p>
-     integer (int32)
+     string
     </p>
    </td>
   </tr>
