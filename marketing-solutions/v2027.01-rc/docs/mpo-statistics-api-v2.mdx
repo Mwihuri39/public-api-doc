@@ -5,7 +5,7 @@ sidebarTitle: "Standard Reporting v2"
 
 ## Overview
 
-MPO Statistics API v2 provides flexible reporting for marketplace performance. Choose the dimensions and metrics you need, then receive the report immediately or download it when an asynchronous report job is complete.
+Standard Reporting v2 provides flexible reporting for marketplace performance. Choose the dimensions and metrics you need, then receive the report immediately or download it when an asynchronous report job is complete.
 
 Use this API to:
 
@@ -34,7 +34,7 @@ Make sure you have:
 - The advertiser ID, and any ad set or seller IDs you want to filter on.
 - Dates in `yyyy-MM-dd` format.
 
-For Multi-Seller and Single-Seller campaigns, the ID that legacy MPO reporting calls a campaign is the `AdSetId` in this API. `CampaignId` refers to the marketing campaign and is available for MPO Pro.
+For Multi-Seller and Single-Seller campaigns, the ID that legacy MPO reporting calls a campaign is the `adSetId` in this API. `campaignId` refers to the marketing campaign and is available for MPO Pro.
 
 ## When to use this API
 
@@ -215,15 +215,15 @@ Standard Reporting v2 also supports attribution-specific outcome metrics. The wi
 
 ## Understand campaign and ad set IDs
 
-MPO Statistics API v2 follows the standard Commerce Growth object model:
+Standard Reporting v2 follows the standard Commerce Growth object model:
 
-- `CampaignId` identifies the marketing campaign.
-- `AdSetId` identifies the ad set or buying entity below the campaign.
-- `SellerId` identifies the seller.
+- `campaignId` identifies the marketing campaign.
+- `adSetId` identifies the ad set or buying entity below the campaign.
+- `sellerId` identifies the seller.
 
-For Multi-Seller and Single-Seller campaigns, the entity that legacy MPO reporting calls a campaign is represented by `AdSetId` in v2. `CampaignId` is not available for these campaign types.
+For Multi-Seller and Single-Seller campaigns, the entity that legacy MPO reporting calls a campaign is represented by `adSetId` in v2. `campaignId` is not available for these campaign types.
 
-For MPO Pro, `CampaignId` and `AdSetId` are separate levels and can both be used for reporting.
+For MPO Pro, `campaignId` and `adSetId` are separate levels and can both be used for reporting.
 
 ## Process an asynchronous report
 
@@ -284,7 +284,7 @@ The order of values in each data row matches the order of the column names.
 - The `campaignIds`, `adSetIds`, and `sellerIds` filters accept up to 10 values each.
 - `sellerUniqueUsers` is an estimated, non-additive metric.
 - The legacy `clickAttributionPolicy` field is not available in v2.
-- `intervalSize` is not available in v2. Use `Hour` or `Day` in the `dimensions` array.
+- `intervalSize` is not available in v2. Use `hour` or `day` in the `dimensions` array.
 - The report is limited to the two-year rolling data-retention window.
 
 ## Errors and warnings
