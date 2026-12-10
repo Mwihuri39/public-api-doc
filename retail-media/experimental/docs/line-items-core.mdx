@@ -11,10 +11,10 @@ A line item is a unit within a campaign that controls how ads are delivered. It 
 
 The line item core endpoints are shared across campaign types. They expose common fields through one contract instead of separate Sponsored Products and Onsite Display routes.
 
-The referenced `campaignId` determines the line-item type. Type-specific fields are carried in a matching details object alongside the common attributes. Include only the details object supported by the campaign type.
+The referenced `campaignId` determines the line-item type. Create and update requests must also declare that type in `lineItemType`: the declaration confirms the type, it never selects or changes it, so a value that differs from the campaign's type is rejected. Type-specific fields are carried in a matching details object alongside the common attributes. Include only the details object that matches the declared type. When you send `onsiteDisplayDetails`, it must likewise declare the campaign's buy type in `onsiteDisplayBuyType`.
 
 <Info>
-  The long-term goal is to support line-item core operations across campaign types. Creation supports Onsite Display Auction and Sponsored Products Auction campaigns that use automatic budgets. Other operations currently target Onsite Display Auction campaigns. Additional details objects will be documented as support is added.
+  Creation supports Onsite Display Auction and Sponsored Products Auction campaigns that use automatic budgets. Other operations target Onsite Display Auction campaigns.
 </Info>
 
 This endpoint replaces the following type-specific creation routes, which remain available in the meantime:
@@ -249,6 +249,7 @@ All attributes below are nested under `data.attributes`. The response includes t
 | --- | --- | --- |
 | `type` | string | Type of line item: `SponsoredProduct` or `OnsiteDisplay`. |
 | `budgetStatus` | string | Whether the line item has budget headroom to serve ads: `BudgetAvailable`, `DailyBudgetReached`, `MonthlyBudgetReached`, `TotalBudgetReached` or `Unknown`. `Unknown` means the status could not be determined. |
+| `onsiteDisplayDetails.onsiteDisplayBuyType` | string | Buy type of an Onsite Display line item, which is the buy type of its campaign: `Auction`, `PreferredDeals`, `Sponsorship` or `Unknown`. `Unknown` means the campaign buy type is not recognized. Absent for Sponsored Products line items. |
 
 **Sample Response**
 
@@ -288,7 +289,12 @@ All attributes below are nested under `data.attributes`. The response includes t
 
 | HTTP status | Code | Description |
 | --- | --- | --- |
-| `400` | `invalid-line-item-attributes` | The type-specific attributes do not match the campaign or buy type, or auction attributes were supplied for a non-auction campaign. |
+| `400` | `missing-line-item-type` | `lineItemType` was omitted. |
+| `400` | `line-item-type-mismatch` | `lineItemType` does not match the type of the campaign. |
+| `400` | `missing-buy-type` | `onsiteDisplayDetails` was sent without `onsiteDisplayBuyType`. |
+| `400` | `unsupported-buy-type` | `onsiteDisplayBuyType` is `PreferredDeals` or `Sponsorship`, which are not supported. |
+| `400` | `buy-type-mismatch` | `onsiteDisplayBuyType` does not match the buy type of the campaign. |
+| `400` | `invalid-line-item-attributes` | The type-specific attributes do not match the declared type, campaign or buy type: `onsiteDisplayDetails` is present for a `SponsoredProduct` line item, or auction attributes were supplied for a non-auction campaign. |
 | `400` | `invalid-name` | The name is blank or outside the supported length. |
 | `400` | `invalid-campaign-schedule` | The campaign has no schedule from which the API can derive the line item's flight dates. |
 | `400` | `invalid-retailer-id` | The retailer ID is improperly formatted or, when the campaign specifies a retailer, does not match it. |
@@ -307,7 +313,7 @@ If the default bid and/or budgets cannot be set up after the line item is create
 
 Updates an existing line item. This is a partial update: only the fields included in the request body are changed. Omitted fields keep their current values.
 
-`campaignId` and `retailerId` cannot be changed after creation.
+`campaignId`, `retailerId`, the line item type, and the Onsite Display buy type cannot be changed after creation.
 
 <EndpointBadge method="patch">
 ```http
@@ -399,7 +405,12 @@ The response attributes are the same as for [Create](#create-a-line-item-core).
 | --- | --- | --- |
 | `400` | `invalid-name` | The name is blank or outside the supported length. |
 | `400` | `duplicate-name` | A line item with the same name already exists under the campaign. |
-| `400` | `invalid-line-item-attributes` | The type-specific attributes do not match the line item's campaign or buy type. |
+| `400` | `missing-line-item-type` | `lineItemType` was omitted. |
+| `400` | `line-item-type-mismatch` | `lineItemType` does not match the line item's existing type. |
+| `400` | `missing-buy-type` | `onsiteDisplayDetails` was sent without `onsiteDisplayBuyType`. |
+| `400` | `unsupported-buy-type` | `onsiteDisplayBuyType` is `PreferredDeals` or `Sponsorship`, which are not supported. |
+| `400` | `buy-type-mismatch` | `onsiteDisplayBuyType` does not match the line item's existing buy type. |
+| `400` | `invalid-line-item-attributes` | The type-specific attributes do not match the declared type, the line item's campaign, or its buy type, for example `onsiteDisplayDetails` sent for a `SponsoredProduct` line item. |
 | `400` | `invalid-dynamic-match` | `isDynamicMatch` cannot be changed once the line item is approved, or set to `false` once set to `true`. |
 | `400` | `invalid-default-bid` | `defaultBid` is less than or equal to `0`, or greater than or equal to `10000000000`. |
 | `400` | `unsupported-line-item-type` | `defaultBid` was supplied for a line item type other than Onsite Display Auction or Sponsored Products Auction. |
