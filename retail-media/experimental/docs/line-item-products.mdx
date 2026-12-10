@@ -11,11 +11,13 @@ The product pool of a line item holds the products that the line item can promot
 
 Adding products is the step that follows creating a line item with [Line Item Core](/retail-media/experimental/docs/line-items-core). Identify eligible products to add by accessing your account [catalog](/retail-media/experimental/docs/catalogs). Products can be removed from the pool at any point in the line item's lifecycle.
 
-All three endpoints use the same product resource. A product is identified by its resource `id`, its `type` is always `LineItemProduct`, and its type-specific fields are grouped under a single detail object selected by `productType`. The products returned by an add are therefore in the same shape as the products you later fetch.
+Add and fetch use the same product resource. A product is identified by its resource `id`, its `type` is always `LineItemProduct`, and its type-specific fields are grouped under a single detail object selected by `productType`. The products returned by an add are therefore in the same shape as the products you later fetch.
 
 <Info>
   All three endpoints support Onsite Display Auction line items, with `productType` `DisplayProduct`, and Sponsored Products line items, with `productType` `SponsoredProduct`. The `productType` of every product you add must match the type of the target line item. Additional product types will be documented as support is added.
 </Info>
+
+Add and delete require the `RetailMedia_Campaign_Manage` scope. Fetch requires `RetailMedia_Campaign_Read`.
 
 ### Relationship to the current API
 
@@ -104,9 +106,9 @@ A single request accepts at most 1500 distinct products, and a line item's produ
 ### Behavior
 
 - The add is all-or-nothing. If any product fails validation, the request fails and the product pool is left unchanged.
-- Every product in the request is validated, and the response reports every problem found, each pointing at the product it concerns, for example `@data/2/id`.
+- Every product in the request is validated, and the response reports every problem found, each pointing at the product it concerns, for example `@data/0/id`.
 - A product ID is invalid if it is not present in the retailer catalog available to the line item's account.
-- Adding a product that is already in the product pool is a no-op. No duplicate is created and no error is returned for that product.
+- Adding a product that is already in the product pool creates no duplicate and returns no error for that product.
 - Adding a product that was previously removed from the line item returns it to the product pool.
 - Duplicate product IDs within the same request are deduplicated, ignoring case. The product is added once and returned once.
 - Products are added to the product pool only. They are not assigned to a Creative Product Collection.
@@ -118,15 +120,17 @@ A single request accepts at most 1500 distinct products, and a line item's produ
 
 The response's `data` lists the requested products, once each and in request order, as product resources. Approval is tracked for a line item's display products as a whole, so every display product in the response carries the same `approvalStatus`. Each sponsored product carries its `status` instead.
 
-### Sample Request
+`warnings` reports non-fatal issues, and `errors` lists failures. Both are empty on a successful add without warnings.
 
-<Accordion title="Example request">
+### Sample Requests
+
+<Accordion title="Example request for Onsite Display Auction">
 
 ```json
 {
   "data": [
     {
-      "id": "sku-12345",
+      "id": "product-1",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -134,7 +138,7 @@ The response's `data` lists the requested products, once each and in request ord
       }
     },
     {
-      "id": "sku-67890",
+      "id": "product-2",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -147,15 +151,46 @@ The response's `data` lists the requested products, once each and in request ord
 
 </Accordion>
 
-### Sample Responses
-
-<Accordion title="Example response (200)">
+<Accordion title="Example request for Sponsored Products">
 
 ```json
 {
   "data": [
     {
-      "id": "sku-12345",
+      "id": "product-1",
+      "type": "LineItemProduct",
+      "attributes": {
+        "productType": "SponsoredProduct",
+        "sponsoredProductDetails": {
+          "status": "Active"
+        }
+      }
+    },
+    {
+      "id": "product-2",
+      "type": "LineItemProduct",
+      "attributes": {
+        "productType": "SponsoredProduct",
+        "sponsoredProductDetails": {
+          "status": "Inactive"
+        }
+      }
+    }
+  ]
+}
+```
+
+</Accordion>
+
+### Sample Responses
+
+<Accordion title="Example response for Onsite Display Auction (200)">
+
+```json
+{
+  "data": [
+    {
+      "id": "product-1",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -165,7 +200,7 @@ The response's `data` lists the requested products, once each and in request ord
       }
     },
     {
-      "id": "sku-67890",
+      "id": "product-2",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -182,46 +217,13 @@ The response's `data` lists the requested products, once each and in request ord
 
 </Accordion>
 
-For a Sponsored Products line item, set `productType` to `SponsoredProduct` and send `sponsoredProductDetails` with a `status`.
-
-<Accordion title="Example request for a Sponsored Products line item">
-
-```json
-{
-  "data": [
-    {
-      "id": "sku-12345",
-      "type": "LineItemProduct",
-      "attributes": {
-        "productType": "SponsoredProduct",
-        "sponsoredProductDetails": {
-          "status": "Active"
-        }
-      }
-    },
-    {
-      "id": "sku-67890",
-      "type": "LineItemProduct",
-      "attributes": {
-        "productType": "SponsoredProduct",
-        "sponsoredProductDetails": {
-          "status": "Inactive"
-        }
-      }
-    }
-  ]
-}
-```
-
-</Accordion>
-
 <Accordion title="Example response for a Sponsored Products line item (200)">
 
 ```json
 {
   "data": [
     {
-      "id": "sku-12345",
+      "id": "product-1",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "SponsoredProduct",
@@ -231,7 +233,7 @@ For a Sponsored Products line item, set `productType` to `SponsoredProduct` and 
       }
     },
     {
-      "id": "sku-67890",
+      "id": "product-2",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "SponsoredProduct",
@@ -257,20 +259,20 @@ When product IDs are not found in the catalog, the response includes one error p
   "warnings": [],
   "errors": [
     {
-      "traceId": "unique-request-id",
+      "traceId": "a14e76f9c28a4be0a39375d9f495b821",
       "code": "product-invalid",
       "type": "validation",
       "title": "product-invalid",
-      "detail": "Product ID 'sku-12345' is not in the retailer catalog",
+      "detail": "Product ID 'product-4' is not in the retailer catalog",
       "instance": "@data/0/id"
     },
     {
-      "traceId": "unique-request-id",
+      "traceId": "a14e76f9c28a4be0a39375d9f495b821",
       "code": "product-invalid",
       "type": "validation",
       "title": "product-invalid",
-      "detail": "Product ID 'sku-99999' is not in the retailer catalog",
-      "instance": "@data/4/id"
+      "detail": "Product ID 'product-5' is not in the retailer catalog",
+      "instance": "@data/1/id"
     }
   ]
 }
@@ -331,7 +333,7 @@ Unlike the add operation, products are supplied as a flat list of IDs in `produc
 
 ### Response
 
-The response carries `warnings` and `errors` only; it does not list the products that were removed. To confirm the resulting state of the pool, [fetch the line item's products](#fetch-products-of-a-line-item).
+The response carries `warnings` for IDs that were already absent from the pool and `errors` for failures. To confirm which products remain, [fetch the line item's products](#fetch-products-of-a-line-item).
 
 ### Sample Request
 
@@ -343,8 +345,8 @@ The response carries `warnings` and `errors` only; it does not list the products
     "type": "LineItemProduct",
     "attributes": {
       "productIds": [
-        "sku-12345",
-        "sku-67890"
+        "product-1",
+        "product-2"
       ]
     }
   }
@@ -376,11 +378,11 @@ When one or more product IDs are not in the product pool, the response includes 
 {
   "warnings": [
     {
-      "traceId": "unique-request-id",
+      "traceId": "a14e76f9c28a4be0a39375d9f495b821",
       "code": "product-already-deleted",
       "type": "validation",
       "title": "product-already-deleted",
-      "detail": "Product ID 'sku-67890' is not in the line item's product pool",
+      "detail": "Product ID 'product-2' is not in the line item's product pool",
       "instance": "@data/attributes/productIds/1"
     }
   ],
@@ -397,7 +399,7 @@ When one or more product IDs are not in the product pool, the response includes 
   "warnings": [],
   "errors": [
     {
-      "traceId": "unique-request-id",
+      "traceId": "a14e76f9c28a4be0a39375d9f495b821",
       "code": "products-limit-exceeded",
       "type": "validation",
       "title": "products-limit-exceeded",
@@ -458,13 +460,15 @@ https://api.criteo.com/experimental/retail-media/line-items/{line-item-id}/produ
 | `meta.offset` | The requested offset. |
 | `meta.limit` | The applied page size: the requested `limit`, or the default when none was supplied. |
 | `meta.responseCount` | Number of products returned in this page. |
+| `warnings` | Non-fatal issues reported by the API. |
+| `errors` | Failures reported by the API. |
 
 ### Sample Request
 
 <Accordion title="Example request">
 
 ```http
-GET https://api.criteo.com/experimental/retail-media/line-items/123456789/products?offset=0&limit=500
+GET https://api.criteo.com/experimental/retail-media/line-items/912353611685376020/products?offset=0&limit=500
 ```
 
 </Accordion>
@@ -477,7 +481,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
 {
   "data": [
     {
-      "id": "sku-12345",
+      "id": "product-1",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -487,7 +491,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
       }
     },
     {
-      "id": "sku-67890",
+      "id": "product-2",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "DisplayProduct",
@@ -498,7 +502,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
     }
   ],
   "meta": {
-    "count": 57,
+    "count": 2,
     "offset": 0,
     "limit": 500,
     "responseCount": 2
@@ -516,7 +520,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
 {
   "data": [
     {
-      "id": "sku-12345",
+      "id": "product-1",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "SponsoredProduct",
@@ -526,7 +530,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
       }
     },
     {
-      "id": "sku-67890",
+      "id": "product-2",
       "type": "LineItemProduct",
       "attributes": {
         "productType": "SponsoredProduct",
@@ -574,7 +578,7 @@ GET https://api.criteo.com/experimental/retail-media/line-items/123456789/produc
   "warnings": [],
   "errors": [
     {
-      "traceId": "unique-request-id",
+      "traceId": "a14e76f9c28a4be0a39375d9f495b821",
       "code": "invalid-request",
       "type": "validation",
       "title": "Invalid pagination parameters",
