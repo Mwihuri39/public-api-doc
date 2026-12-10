@@ -86,8 +86,10 @@ Returns the current status of the report job.
 
 The status is typically one of:
 
-- `PENDING` — the report is queued or processing.
-- `DONE` — the report is ready to download.
+- `pending` — the report is queued or processing.
+- `done` — the report is ready to download.
+- `failure` — the request failed. Fix the request and resubmit it.
+- `expired` — the report is no longer available. Create a new report.
 
 ### Download a completed report
 
@@ -95,9 +97,9 @@ The status is typically one of:
 GET /seller-reports/{reportId}
 ```
 
-Downloads the report after its status is `DONE`.
+Downloads the report after its status is `done`.
 
-An identical recent request may be served from cache and may return with a `DONE` status immediately.
+An identical recent request may be served from cache and may return with a `done` status immediately.
 
 ## Request a report
 
@@ -208,8 +210,8 @@ Use the following workflow when you create an asynchronous report:
 1. Send a `POST /seller-reports/export` request with the required dimensions, metrics, and date range.
 2. Store the `reportId` returned in the response.
 3. Send `GET /report-jobs/{reportId}` to check the report status.
-4. When the status is `DONE`, send `GET /seller-reports/{reportId}` to download the report.
-5. If the report is still `PENDING`, wait before checking again.
+4. When the status is `done`, send `GET /seller-reports/{reportId}` to download the report.
+5. If the report is still `pending`, wait before checking again.
 6. If the report cannot be completed, review the request fields and submit a new report.
 
 ## Report response
@@ -220,29 +222,34 @@ A JSON response contains the requested columns and data rows. For example:
 
 ```json
 {
-  "columns": [
-    "AdSetId",
-    "SellerId",
-    "Day",
-    "impressions",
-    "clicks",
-    "cost",
-    "sellerVisits",
-    "sellerUniqueUsers"
-  ],
-  "data": [
-    [
-      "789012",
-      "345678",
-      "2026-12-01",
-      14542,
-      48,
-      3.36,
-      512,
-      438
-    ]
-  ],
-  "rows": 1
+  "data": {
+    "type": "SellerReportData",
+    "attributes": {
+      "columns": [
+        "adSetId",
+        "sellerId",
+        "day",
+        "impressions",
+        "clicks",
+        "cost",
+        "sellerVisits",
+        "sellerUniqueUsers"
+      ],
+      "data": [
+        [
+          789012,
+          345678,
+          "2026-12-01",
+          14542,
+          48,
+          3.36,
+          512,
+          438
+        ]
+      ],
+      "rows": 1
+    }
+  }
 }
 ```
 
