@@ -39,9 +39,8 @@ Create, Update, and Delete requests can contain up to 100 targets, may mix targe
 | `ManualKeyword` | `manualKeywordTargetDetails` | `keywordInput` (string): manual keyword used for targeting. `matchType` (enum): `Exact` or `Broad`.  Bid multipliers are matched using the retailer’s default language. |
 | `PageType` | `pageTypeTargetDetails` | `pageType` (enum): `Unknown`, `Search`, `Home`, `Browse`, `Checkout`, `Category`, `ProductDetail`, `Confirmation`, `Merchandising`, `Deals`, `Favorites`, `SearchBar`, `CategoryMenu`, or `AiAssistant`. |
 | `Category` | `categoryTargetDetails` | `categoryId` (string): category used for targeting. `includeChildren` (boolean): whether the target includes child categories. |
-| `Geography`| `geographyTargetDetails`| Partially supported by the API but not yet documented. |
 
-**Because new targeting types will be released in the future, clients must tolerate unexpected values for `targetType`.
+**New targeting types can be added at any time, so clients must tolerate unexpected values for `targetType`.
 
 ### Target Request Attributes
 
