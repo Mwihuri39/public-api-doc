@@ -14,13 +14,20 @@ Use this API to:
 - Monitor seller traffic with `sellerVisits` and `sellerUniqueUsers`.
 - Request only the dimensions and metrics needed for each report.
 
-MPO Statistics API v2 supports JSON and CSV output.
+Standard Reporting v2 supports JSON and CSV output.
 
 > **Note:** Standard Reporting data is available through a two-year rolling retention window.
 
 ## Before you start
 
 Make sure you have:
+
+- **Supported activations:** Standard Reporting v2 supports Multi-Seller and Single-Seller campaigns.
+- **Endpoint type:** This version provides synchronous reporting and returns the report in the same request.
+- **Row limit:** The synchronous `/report` endpoint supports up to 100,000 rows.
+- **Attribution windows:** The API provides predefined attribution windows. You can’t enter a custom attribution window.
+- **Data availability:** Attribution-window metrics are available from September 15, 2026. `sellerVisits` and `sellerUniqueUsers` are available from November 19, 2026.
+
 
 - Access to the advertiser you want to report on.
 - The `MarketingSolutions_Analytics_Read` scope.
@@ -31,7 +38,7 @@ For Multi-Seller and Single-Seller campaigns, the ID that legacy MPO reporting c
 
 ## When to use this API
 
-Use MPO Statistics API v2 when you need:
+Use Standard Reporting v2 when you need:
 
 - Seller-level performance reporting.
 - Reporting by ad set, seller, or day.
