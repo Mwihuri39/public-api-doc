@@ -14,11 +14,10 @@ Each result contains the latest creative version, identified by a creative ID th
 <Info>
   **Availability: Available**
 
-  This endpoint is available in the Experimental and Release Candidate versions of the Retail Media API.
-  Experimental endpoints may change without prior notice. See the [versioning policy](/criteo-apis/docs/versioning-policy).
+  This endpoint is available in the `2027-01` Release Candidate of the Retail Media API. See the [versioning policy](/criteo-apis/docs/versioning-policy).
 </Info>
 
-The endpoint requires the `RetailMedia_Campaign_Read` scope and permission to view creatives in the account. See [Authentication](/retail-media/experimental/docs/authentication) and [App Scopes](/retail-media/experimental/docs/app-scopes).
+The endpoint requires the `RetailMedia_Campaign_Read` scope and permission to view creatives in the account. See [Authentication](/retail-media/v2027.01-rc/docs/authentication) and [App Scopes](/retail-media/v2027.01-rc/docs/app-scopes).
 
 ## Endpoints
 
@@ -34,7 +33,7 @@ Returns the latest non-archived version of each matching creative, with optional
 
 <EndpointBadge method="post">
 ```http
-https://api.criteo.com/experimental/retail-media/accounts/{account-id}/creatives/search-enriched
+https://api.criteo.com/2027-01/retail-media/accounts/{account-id}/creatives/search-enriched
 ```
 </EndpointBadge>
 
@@ -163,7 +162,7 @@ For the next page, keep the same filters and increase `offset` by `limit`. A sea
 
 ### Stable Creative IDs
 
-The `id` stays the same across creative edits. Store this ID for creative retrieval and update operations. It can differ from the latest-version ID returned by [Search for Creatives](/retail-media/experimental/docs/search-for-creatives).
+The `id` stays the same across creative edits. Store this ID for creative retrieval and update operations. It can differ from the latest-version ID returned by `POST /accounts/{account-id}/creatives/search`.
 
 This endpoint uses the `CreativeSearchEnrichedRequest` and `CreativeSearchEnrichedResponse` resource types. It adds the seven template constraint attributes, omits `brandId` and `lineItems` from the response, and has no `brandIds` request filter.
 
