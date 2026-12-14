@@ -22,7 +22,7 @@ Standard Reporting v2 supports JSON and CSV output.
 
 Make sure you have:
 
-- **Supported activations:** Standard Reporting v2 supports Multi-Seller and Single-Seller campaigns.
+- **Supported activations:** Standard Reporting v2 supports Multi-Seller, Single-Seller, and MPO Pro campaigns.
 - **Synchronous endpoint:** The `/report` endpoint returns the report in the same request.
 - **Row limit:** The synchronous `/report` endpoint supports up to 100,000 rows.
 - **Attribution windows:** The API provides predefined attribution windows. You can’t enter a custom attribution window.
@@ -211,8 +211,6 @@ Outcome metrics follow this naming pattern:
 
 Supported post-click windows are one, seven, and 30 days. Supported post-view windows are one and seven days.
 
-Standard Reporting v2 also supports attribution-specific outcome metrics. The window and seller scope are part of each metric name, using the pattern `{type}Pc{N}d[Pv{M}d]{SameSeller|AnySeller}`. These metrics use Criteo’s standard attribution model, so sales and revenue can differ from legacy Standard Reporting for the same period. The closest match to legacy reporting is `Pc30d` with `AnySeller`. The legacy `clickAttributionPolicy` request field is not used in v2.
-
 ## Understand campaign and ad set IDs
 
 Standard Reporting v2 follows the standard Commerce Growth object model:
@@ -284,7 +282,7 @@ The order of values in each data row matches the order of the column names.
 - The `campaignIds`, `adSetIds`, and `sellerIds` filters accept up to 10 values each.
 - `sellerUniqueUsers` is an estimated, non-additive metric.
 - The legacy `clickAttributionPolicy` field is not available in v2.
-- `intervalSize` is not available in v2. Use `hour` or `day` in the `dimensions` array.
+- `intervalSize` is not available in v2. Use exactly one of `hour`, `day`, `month`, or `year` in the `dimensions` array.
 - The report is limited to the two-year rolling data-retention window.
 
 ## Errors and warnings
@@ -326,7 +324,7 @@ If an asynchronous report returns `failure` or `expired`, don't retry the same j
 
 ## Related documentation
 
-- [Standard Reporting(/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api) — For the legacy Standard Reporting endpoints.
+- [Standard Reporting](/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api) — For the legacy Standard Reporting endpoints.
 - [Metrics & Definitions](/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api-metric-definitions) — For shared metric definitions and attribution guidance.
 - [Real-Time Monitoring](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api) — For short-window monitoring.
 - [Attribution](/marketing-solutions/v2027.01-rc/docs/mpo-attribution) — For attribution concepts and settings.
