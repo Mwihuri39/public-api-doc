@@ -14,6 +14,16 @@ Real-Time Monitoring is currently available only to a limited set of advertisers
 Real-Time Monitoring data is intended for reporting and monitoring purposes only. It may not be subject to the same data cleaning and deduplication processes as standard reporting. Don't use it for billing, invoicing, pricing, bidding, or other financial decisions.
 </Warning>
 
+## Base URL  
+
+Use this base URL for all Real-Time Monitoring endpoints:  
+
+`https://api.criteo.com/{version}/marketing-solutions/marketplace-performance-outcomes`  
+
+## Data availability
+
+Real-Time Monitoring data typically has approximately 10 minutes of latency. Data from the last three days is available.
+
 ## When to use Real-Time Monitoring
 
 Use Real-Time Monitoring when you need to:
@@ -173,8 +183,3 @@ The response structure is the same for multi-seller and single-seller campaigns.
 - [Standard Reporting v2](/marketing-solutions/v2027.01-rc/docs/mpo-statistics-api-v2)—For historical and aggregated reporting.
 - [Product Reporting](/marketing-solutions/v2027.01-rc/docs/mpo-product-level-reporting-api)—For product-level reporting.
 - [Metrics & Definitions](/marketing-solutions/v2027.01-rc/docs/mpo-standard-reporting-api-metric-definitions)—For shared metric definitions and attribution guidance.
-
-
-
-
-Call this endpoint after the report status is `done`. The response contains the generated report in the requested file format.
