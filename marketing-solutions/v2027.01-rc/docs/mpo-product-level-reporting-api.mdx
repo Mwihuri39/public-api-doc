@@ -40,17 +40,17 @@ Use Product Reporting to:
 - Review product impressions, clicks, and cost.
 - Filter performance by advertiser, ad set, seller, or supported marketing campaign.
 
-For seller-level or campaign-level reporting, use [MPO Statistics API v2](/marketing-solutions/v2027.01-rc/docs/mpo-statistics-api-v2).
+For seller-level or campaign-level reporting, use [Standard Reporting v2](/marketing-solutions/v2027.01-rc/docs/mpo-statistics-api-v2).
 
-For lower-latency product monitoring, use the [MPO Real-Time Asynchronous API](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api).
+For lower-latency product monitoring, use the [Real-Time Monitoring](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api).
 
 ## How it works
 
 1. Create a report job with `POST /product-reports/export`.
 2. Check the job status with `GET /report-jobs/{reportId}`.
-3. Download the report with `GET /product-reports/{reportId}` when the status is `Done`.
+3. Download the report with `GET /product-reports/{reportId}` when the status is `done`.
 
-Report jobs may be reused when an identical request was recently processed. In that case, the initial response may already have a `Done` status.
+Report jobs may be reused when an identical request was recently processed. In that case, the initial response may already have a `done` status.
 
 ## Create a report job
 
@@ -102,7 +102,7 @@ The request body uses the following structure:
 | `dimensions` | string array | No | Dimensions used to group the report. |
 | `metrics` | string array | No | Metrics included in the report. |
 | `startDate` | string | Yes | Start of the reporting interval in ISO 8601 UTC format. It cannot be more than one year in the past or earlier than August 28, 2026. |
-| `endDate` | string | No | End of the reporting interval in ISO 8601 UTC format. Defaults to the last complete day. The current day is not included. |
+| `endDate` | string | No | Exclusive end of the reporting interval in ISO 8601 UTC format. Defaults to the last complete day. The current day is not included. |
 
 Duplicate dimension and metric values are not allowed. Time dimensions are not supported. Reports contain totals for the requested interval.
 
@@ -120,7 +120,7 @@ This endpoint returns the current status of a report job.
     "type": "ExportJobStatus",
     "attributes": {
       "reportId": "e0893b6b-be25-477f-9ca3-e6e8c8ec9e30",
-      "status": "Pending",
+      "status": "pending",
       "message": null
     }
   }
@@ -131,10 +131,10 @@ This endpoint returns the current status of a report job.
 
 | Status | Meaning |
 | --- | --- |
-| `Pending` | The report job is queued or processing. |
-| `Done` | The report is ready to download. |
-| `Failure` | The report job failed. |
-| `Expired` | The report has expired and is no longer available. Submit a new report job. |
+| `pending` | The report job is queued or processing. |
+| `done` | The report is ready to download. |
+| `failure` | The report job failed. |
+| `expired` | The report has expired and is no longer available. Submit a new report job. |
 
 ## Download the report
 
@@ -142,7 +142,7 @@ This endpoint returns the current status of a report job.
 GET https://api.criteo.com/{version}/marketing-solutions/marketplace-performance-outcomes/stats/product-reports/{reportId}
 ```
 
-The report is available only when the job status is `Done`.
+The report is available only when the job status is `done`.
 
 ### CSV response
 
@@ -205,7 +205,7 @@ Reports contain one row for each combination of the requested dimensions.
 
 | Metric | Type | Description |
 | --- | --- | --- |
-| `impressions` | integer | Number of impressions for the product during the reporting interval. Values may differ from MPO Statistics API v2. |
+| `impressions` | integer | Number of impressions for the product during the reporting interval. Values may differ from Standard Reporting v2. |
 | `clicks` | integer | Clicks generated on the product during the reporting interval. |
 | `cost` | double | Click-attributed cost in the advertiser’s local currency. |
 
@@ -241,8 +241,8 @@ Product Reporting does not support conversion metrics or time-based breakdowns.
 
 ## Related documentation
 
-- [MPO Statistics API v2](/marketing-solutions/v2027.01-rc/docs/mpo-statistics-api-v2) — For aggregated campaign, seller, and seller-traffic reporting.
-- [MPO Real-Time Asynchronous API](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api) — For lower-latency product monitoring.
+- [Standard Reporting v2](/marketing-solutions/v2027.01-rc/docs/mpo-statistics-api-v2) — For aggregated campaign, seller, and seller-traffic reporting.
+- [Real-Time Monitoring](/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api) — For lower-latency product monitoring.
 - [MPO Attribution](/marketing-solutions/v2027.01-rc/docs/mpo-attribution) — For attribution concepts and settings.
 - [MPO latency](/marketing-solutions/v2027.01-rc/docs/mpo-latency) — For reporting latency and processing delays.
 - [Authentication](/marketing-solutions/v2027.01-rc/docs/authentication) — For generating and using API access tokens.

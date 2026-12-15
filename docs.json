@@ -316,6 +316,12 @@
                         ]
                       },
                       {
+                        "group": "Creatives",
+                        "pages": [
+                          "retail-media/v2027.01-rc/docs/search-enriched-creatives"
+                        ]
+                      },
+                      {
                         "group": "Catalog",
                         "root": "retail-media/v2027.01-rc/docs/catalogs",
                         "pages": [
@@ -395,8 +401,7 @@
                         "pages": [
                           "retail-media/experimental/docs/retailers",
                           "retail-media/experimental/docs/account-creation-management-third-party",
-                          "retail-media/experimental/docs/search-for-creatives",
-                          "retail-media/experimental/docs/search-enriched-creatives"
+                          "retail-media/experimental/docs/search-for-creatives"
                         ]
                       },
                       {
@@ -2496,6 +2501,18 @@
     }
   },
   "redirects": [
+    {
+      "source": "/marketing-solutions/v2027.01-rc/docs/getting-realtime-mpo-statistics",
+      "destination": "/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api"
+    },
+    {
+      "source": "/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api-1",
+      "destination": "/marketing-solutions/v2027.01-rc/docs/mpo-real-time-asynchronous-api"
+    },
+    {
+          "source": "/retail-media/experimental/docs/search-enriched-creatives",
+      "destination": "/retail-media/v2027.01-rc/docs/search-enriched-creatives"
+    },
     {
       "source": "/retailer-integration/docs/offline-sales-ingestion-using-api",
       "destination": "/retailer-integration/docs/offline-sales-implementation"
