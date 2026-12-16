@@ -104,20 +104,20 @@ VAST 태그를 구문 분석하면, 다음을 포함하여 이 문서에 설명�
     android:layout_height="match_parent"
     android:padding="16dp">
 
-    <LinearLayout
+    &lt;LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"&gt;
 
-        <TextView
+        &lt;TextView
             android:id="@+id/muteTextView"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Mute" />
-    </LinearLayout>
+            android:text="Mute" /&gt;
+    &lt;/LinearLayout&gt;
 
 </androidx.media3.ui.PlayerView>
 ```
@@ -659,7 +659,7 @@ public class VideoAdNativeActivity extends Activity implements Player.Listener, 
     private static final int PROGRESS_INTERVAL_MS = 100;
 
     private static class ProgressRunnable implements Runnable {
-        private final WeakReference<VideoAdNativeActivity> videoAdNativeActivityWeakReference;
+        private final WeakReference&lt;VideoAdNativeActivity&gt; videoAdNativeActivityWeakReference;
 
         ProgressRunnable(VideoAdNativeActivity videoAdNativeActivity) {
             this.videoAdNativeActivityWeakReference = new WeakReference<>(videoAdNativeActivity);

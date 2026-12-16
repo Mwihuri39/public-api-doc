@@ -541,11 +541,11 @@ const partner = new Partner(PARTNER_NAME, PARTNER_VERSION);
 このステップにより、Criteo の検証スクリプトが参照可能となり、`AdSession` の開始時に検証スクリプトを自動で読み込むことができるようになります。
 
 ```javascript expandable
-// VAST 定義の <AdVerifications> から
+// VAST 定義の &lt;AdVerifications&gt; から
 const vastVerifications = [{
     javaScriptResource: 'https://static.criteo.net/banners/js/omidjs/stable/omid-validation-verification-script-for-retail-media.js',
     vendor: 'criteo.com-omid',
-// VAST 定義の <VerificationParameters> から
+// VAST 定義の &lt;VerificationParameters&gt; から
     verificationParameters: JSON.stringify({
         "beacons": {
             "omidTrackView": `${bbtUrlomidTrackView}`,

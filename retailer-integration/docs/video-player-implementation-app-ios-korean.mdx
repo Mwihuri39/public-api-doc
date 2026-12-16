@@ -71,7 +71,7 @@ public func fetchVAST(_ remoteURL: URL,
                                                           _ verificationURL: String, 
                                                           _ verificationParameters: String, 
                                                           _ vendorKey: String, 
-                                                          _ tracking: Dictionary<String, URL>) -> (),
+                                                          _ tracking: Dictionary&lt;String, URL&gt;) -> (),
                           _ errorHandler: @escaping (_ message: String) -> ()) {
     DispatchQueue.main.async {
         statusHandler("Fetching VAST...");
@@ -97,7 +97,7 @@ public func fetchVAST(_ remoteURL: URL,
             let verifParameters = self.evaluateXPath(xmlString: fileData, 
                                                      xpath: "//Verification[@vendor='criteo.com-omid']/VerificationParameters/text()");
 // VAST 트래킹 URL 가져오기
-            var tracking: Dictionary<String, URL> = Dictionary(minimumCapacity: 15);
+            var tracking: Dictionary&lt;String, URL&gt; = Dictionary(minimumCapacity: 15);
             let events = self.evaluateXPath(xmlString: fileData, xpath: "//Linear/TrackingEvents/Tracking/@event");
             events.forEach {
                 let url = self.evaluateXPath(xmlString: fileData, xpath: "//Linear/TrackingEvents/Tracking[@event='"+$0+"']");
@@ -130,7 +130,7 @@ public func fetchVAST(_ remoteURL: URL,
 private func evaluateXPath(xmlString: Data, xpath: String) -> [String] {
   var results: [String] = [];
 // XML 문자열을 C 문자열로 변환
-  let bytes = UnsafeMutablePointer<UInt8>.allocate(capacity: xmlString.count + 1)
+  let bytes = UnsafeMutablePointer&lt;UInt8&gt;.allocate(capacity: xmlString.count + 1)
   defer { bytes.deallocate() }
   xmlString.copyBytes(to: bytes, count: xmlString.count)
   bytes[xmlString.count] = 0;
