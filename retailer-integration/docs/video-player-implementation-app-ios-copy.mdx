@@ -71,8 +71,8 @@ This page introduces a **ready-to-integrate video ad renderer** that handles VAS
 3. After 10–15 minutes, confirm the latest build and download it.
 4. Inside the package you’ll find:
 
-   * `OMSDK_&lt;Namespace&gt;.xcframework` (dynamic)
-   * `OMSDK-Static_&lt;Namespace&gt;.xcframework` (static)
+   * `OMSDK_<Namespace>.xcframework` (dynamic)
+   * `OMSDK-Static_<Namespace>.xcframework` (static)
    * `omsdk-v1.js`
    * Demo project (reference only)
 5. Download the [Criteo Sample Project](https://gitlab.crto.in/l.cicone/vast-omid-player-demo-ios) for testing.
@@ -85,7 +85,7 @@ This page introduces a **ready-to-integrate video ad renderer** that handles VAS
 
 **Why**: The dynamic framework must be embedded so it’s available at runtime.
 
-1. In Xcode, drag `OMSDK_&lt;Namespace&gt;.xcframework` to the iOS project.
+1. In Xcode, drag `OMSDK_<Namespace>.xcframework` to the iOS project.
 2. Go to **Target ▸ General ▸ Frameworks, Libraries, and Embedded Content**:
 
    * Set framework to `Embed & Sign`.
@@ -96,7 +96,7 @@ This page introduces a **ready-to-integrate video ad renderer** that handles VAS
 
 3. Go to **Target ▸ Build Phases ▸ Link Binary With Libraries**:
 
-* Ensure `OMSDK_&lt;Namespace&gt;.xcframework` is linked.
+* Ensure `OMSDK_<Namespace>.xcframework` is linked.
 
 <Frame>
   <img src="/images/retailer-integration/docs/008ecdc497099bdd598adf8029f7c343394607cbfbf643dc8d9d780580380d0e-image.png" />
@@ -127,8 +127,8 @@ let omidServiceUrl = Bundle.main.url(forResource: "omsdk-v1", withExtension: "js
 **Why**: Point the sample to your OM SDK and set partner metadata so events are attributed correctly.
 Inside Managers/`OMIDSessionInteractor.swift`, make the following changes:
 
-* Import module: replace `OMSDK_Criteo` with `OMSDK_&lt;Namespace&gt;`.
-* Types: replace every `OMIDCriteo` type with `OMID&lt;Namespace&gt;`.
+* Import module: replace `OMSDK_Criteo` with `OMSDK_<Namespace>`.
+* Types: replace every `OMIDCriteo` type with `OMID<Namespace>`.
 * Update the `partnerName` value to your organization name.
 
 ***

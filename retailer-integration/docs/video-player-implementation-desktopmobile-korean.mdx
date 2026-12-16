@@ -526,7 +526,7 @@ OM SDK를 통해 크리테오의 OMID 검증 스크립트에서 크리테오 서
 
 ***
 
-### 3. `&lt;VerificationParameters&gt;` 정보를 세션 클라이언트의 광고 `Context`에 전달
+### 3. `<VerificationParameters>` 정보를 세션 클라이언트의 광고 `Context`에 전달
 
 광고 세션 초기화 전에 OM SDK JS는 크리테오 통합과 관련된 일부 파라미터를 지정해야 합니다.
 
@@ -541,11 +541,11 @@ const partner = new Partner(PARTNER_NAME, PARTNER_VERSION);
 이 단계는 크리테오의 검증 스크립트를 참조하여 `AdSession`이 시작될 때 자동으로 로드될 수 있도록 합니다.
 
 ```javascript expandable
-// VAST 정의에 있는 &lt;AdVerifications&gt;으로부터
+// VAST 정의에 있는 <AdVerifications>으로부터
 const vastVerifications = [{
     javaScriptResource: 'https://static.criteo.net/banners/js/omidjs/stable/omid-validation-verification-script-for-retail-media.js',
     vendor: 'criteo.com-omid',
-// VAST 정의에 있는 &lt;VerificationParameters&gt;로부터
+// VAST 정의에 있는 <VerificationParameters>로부터
     verificationParameters: JSON.stringify({
         "beacons": {
             "omidTrackView": `${bbtUrlomidTrackView}`,
