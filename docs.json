@@ -151,8 +151,7 @@
                       {
                         "group": "Private Market",
                         "pages": [
-                          "retail-media/docs/consent-flow-overview",
-                          "retail-media/docs/private-market-programmatic-consent-granting"
+                          "retail-media/docs/consent-flow-overview"
                         ]
                       },
                       {
@@ -280,8 +279,7 @@
                       {
                         "group": "Private Market",
                         "pages": [
-                          "retail-media/v2027.01-rc/docs/consent-flow-overview",
-                          "retail-media/v2027.01-rc/docs/private-market-programmatic-consent-granting"
+                          "retail-media/v2027.01-rc/docs/consent-flow-overview"
                         ]
                       },
                       {
@@ -732,7 +730,6 @@
                       {
                         "group": "Private Market",
                         "pages": [
-                          "retail-media/v2026-preview/docs/private-market-programmatic-consent-granting",
                           "retail-media/v2026-preview/docs/third-party-consent-granting"
                         ]
                       },
