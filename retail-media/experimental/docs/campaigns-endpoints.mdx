@@ -72,8 +72,8 @@ All attributes below are nested under `data.attributes`. The resource `type` is 
 | `budgetDetails.amount` | number | Yes | Total the campaign may spend over its flight. Greater than 0. |
 | `scheduleDetails.startDate` | string | Yes | Flight start, as a date-time. |
 | `scheduleDetails.endDate` | string | Yes | Flight end, as a date-time. Not before `startDate`. `9999-12-30T00:00:00Z` is rejected. |
-| `attributionSettings.clickAttributionWindow` | string | No | `OneWeek`, `TwoWeeks` or `OneMonth`. Default: `OneMonth` for `SponsoredProducts`, `TwoWeeks` for `OnsiteDisplay`. |
-| `attributionSettings.viewAttributionWindow` | string | No | `None`, `OneDay`, `OneWeek`, `TwoWeeks` or `OneMonth`. Default: `OneDay` for `SponsoredProducts`, `TwoWeeks` for `OnsiteDisplay`. Not longer than the click window. |
+| `attributionSettings.clickAttributionWindow` | string | No | `OneWeek` (7 days), `TwoWeeks` (14 days) or `OneMonth` (30 days). Default: `OneMonth` for `SponsoredProducts`, `TwoWeeks` for `OnsiteDisplay`. |
+| `attributionSettings.viewAttributionWindow` | string | No | `None`, `OneDay`, `OneWeek` (7 days), `TwoWeeks` (14 days) or `OneMonth` (30 days). Default: `OneDay` for `SponsoredProducts`, `TwoWeeks` for `OnsiteDisplay`. Not longer than the click window. |
 | `attributionSettings.clickAttributionScope` | string | No | `SameSku`, `SameSkuCategory` or `SameSkuCategoryBrand`. Default: `SameSkuCategory`. |
 | `attributionSettings.viewAttributionScope` | string | No | `SameSku`, `SameSkuCategory` or `SameSkuCategoryBrand`. Default: `SameSku` for `SponsoredProducts`, `SameSkuCategory` for `OnsiteDisplay`. Not broader than the click scope. |
 | `regulatedCategory` | string | No | `None` or `Alcohol`. Default: `None`. Set only on creation. |
