@@ -41,14 +41,40 @@ API responses include headers that tell you when the endpoint you called stops b
 | The endpoint is scheduled for removal: it is not available in the next stable version | Normal response | `Deprecation: true`<br />`Sunset`: the date the endpoint is removed<br />`Link`: the changelog, with `rel="deprecation"` |
 | The endpoint is called on a version that does not include it | `404` with the error code `not-found` | — |
 
-Example of a response from an endpoint scheduled for removal:
+Example responses for each situation:
 
-```http
+<CodeGroup>
+```http Available in the next version
+HTTP/2 200
+Deprecation: Wed, 28 Jul 2027 00:00:00 GMT
+```
+
+```http Scheduled for removal
 HTTP/2 200
 Deprecation: true
 Sunset: Wed, 28 Jul 2027 00:00:00 GMT
 Link: <https://developers.criteo.com/retail-media/changelog>; rel="deprecation"; type="text/html"
 ```
+
+```http Not in this version
+HTTP/2 404
+Content-Type: application/json
+
+{
+  "warnings": [],
+  "errors": [
+    {
+      "traceId": "8556dd10eb674263d7ae1fdeb6e8d895",
+      "type": "unknown",
+      "code": "not-found",
+      "instance": "/2027-01/retail-media/accounts/4567891234567891/campaigns",
+      "title": "The endpoint has not been found",
+      "detail": "The endpoint GET /2027-01/retail-media/accounts/4567891234567891/campaigns does not exist."
+    }
+  ]
+}
+```
+</CodeGroup>
 
 Dates use the HTTP date format. The `Sunset` header follows [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html).
 
