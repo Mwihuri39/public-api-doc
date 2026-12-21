@@ -15,7 +15,7 @@ Every API endpoint follows the same lifecycle from initial release to decommissi
 | --- | --- | --- |
 | **Release Candidate** | Up to 6 months | Production-ready. Will roll directly into the next stable release. |
 | **Stable** | 12 months | Fully supported. No breaking changes — ever. In the final 3 months (months 9–12) we email deprecation reminders. |
-| **Decommissioned** | — | Returns `410 Gone`. Fall-forward applies. |
+| **Decommissioned** | — | Endpoints that changed or were removed return `410 Gone`. Unchanged endpoints fall forward to the current stable version. |
 
 ---
 
@@ -105,7 +105,7 @@ Dates use the HTTP date format. The `Sunset` header follows [RFC 8594](https://w
     - Integrate now, no changes needed when stable ships
     - Only minor changes possible (bug fixes)
 
-    URL: e.g. `api.criteo.com/2026-07/...` (before July 2026)
+    URL: e.g. `api.criteo.com/2027-01/...` (before January 2027)
   </Card>
 
   <Card title="Stable" icon="check-circle">
@@ -121,7 +121,7 @@ Dates use the HTTP date format. The `Sunset` header follows [RFC 8594](https://w
 </CardGroup>
 
 <Info>
-  **Why use a Release Candidate?** The RC and the upcoming stable version share the same URL. If you integrate `2026-07` while it's still a Release Candidate, you are already on the right version the moment it goes stable — zero migration effort. This replaces the old preview system where integrations had to be re-done once a version became stable.
+  **Why use a Release Candidate?** The RC and the upcoming stable version share the same URL. If you integrate `2027-01` while it's still a Release Candidate, you are already on the right version the moment it goes stable — zero migration effort. This replaces the old preview system where integrations had to be re-done once a version became stable.
 </Info>
 
 ---
@@ -143,8 +143,8 @@ Dates use the HTTP date format. The `Sunset` header follows [RFC 8594](https://w
     Your version is in its final 3 months.  Migrate to the current stable version before that date.
   </Card>
 
-  <Card title="Decommissioned — calls returning 410" color="#f87171" icon="circle-xmark">
-    Your version is no longer active. Update your base URL to the current stable version immediately. Endpoints that haven't changed may fall forward automatically — check the changelog to confirm which ones need manual updates.
+  <Card title="Decommissioned" color="#f87171" icon="circle-xmark">
+    Your version is no longer active. Calls to endpoints that changed or were removed return `410 Gone`. Update your base URL to the current stable version immediately. Endpoints that haven't changed fall forward automatically — check the changelog to confirm which ones need manual updates.
   </Card>
 </CardGroup>
 
@@ -153,7 +153,7 @@ Dates use the HTTP date format. The `Sunset` header follows [RFC 8594](https://w
 1. **Find your current version** — check your API call URL.
 2. **Find your deadline** — look up your version in the Release Schedule below. The Decommission date is your hard deadline.
 3. **Check what's changed** — review the changelog for your API ([Retail Media](/retail-media/changelog/changelog) · [Marketing Solutions](/marketing-solutions/changelog/changelog)) to identify any breaking changes between your version and the target. Non-breaking additions require no code changes.
-4. **Update your base URL** — change the version in your URL (e.g. `2025-10` → `2026-07`). That's usually the only change needed.
+4. **Update your base URL** — change the version in your URL (e.g. `2026-01` → `2026-07`). That's usually the only change needed.
 5. **Test before switching** — validate in a test environment before routing production traffic.
 6. **Monitor after switching** — watch for `4xx` / `5xx` errors in the first 48 hours. Your old version is still live until its decommission date if you need to roll back.
 
@@ -170,12 +170,12 @@ Stable versions release every **January** and **July**. Each version is supporte
 | Version | Stable release | Deprecated from | Decommission | Status |
 | --- | --- | --- | --- | --- |
 | 2025-07 | Jul 2025 | Apr 2026 | **Jul 2026** | DECOMMISSIONED |
-| 2025-10 | Oct 2025 | Jul 2026 | **Oct 2026** | DEPRECATED |
-| 2026-01 | Jan 2026 | Oct 2026 | **Jan 2027** | ACTIVE |
-| 2026-07 | Jul 2026 | Apr 2027 | **Jul 2027** | UPCOMING |
-| 2027-01 | Jan 2027 | Oct 2027 | **Jan 2028** | PLANNED |
+| 2025-10 | Oct 2025 | Jul 2026 | **Nov 3, 2026** | DECOMMISSIONED |
+| 2026-01 | Jan 2026 | Oct 2026 | **Jan 27, 2027** | DEPRECATED |
+| 2026-07 | Jul 2026 | Apr 2027 | **Jul 28, 2027** | ACTIVE |
+| 2027-01 | Jan 2027 | Oct 2027 | **Jan 2028** | RELEASE CANDIDATE |
 | 2027-07 | Jul 2027 | Apr 2028 | **Jul 2028** | PLANNED |
 
 <Note>
-  **Migrating from Preview?** The legacy `preview` version is being deprecated in 2026. Move any preview integrations to `2026-01` (stable now) or start on the `2026-07` Release Candidate today to be auto-rolled over into the newest stable version.
+  **Migrating from Preview?** The legacy `preview` version is deprecated. Move any preview integrations to `2026-07`, the current stable version, or start on the `2027-01` Release Candidate to be rolled over automatically into the next stable version.
 </Note>
