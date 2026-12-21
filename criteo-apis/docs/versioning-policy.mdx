@@ -41,8 +41,8 @@ API responses include headers that tell you when the endpoint you called stops b
 
 | Situation | Response | Headers |
 | --- | --- | --- |
-| The endpoint is also available in the next stable version | Normal response | `Deprecation`: the end-of-support date of the version you called |
-| The endpoint is scheduled for removal: it is not available in the next stable version | Normal response | `Deprecation: true`<br />`Sunset`: the date the endpoint is removed<br />`Link`: the changelog, with `rel="deprecation"` |
+| The endpoint is also available in the next stable version | `200`<br />Normal response | `Deprecation`: the end-of-support date of the version you called |
+| The endpoint is scheduled for removal: it is not available in the next stable version | `200`<br />Normal response | `Deprecation: true`<br />`Sunset`: the date the endpoint is removed<br />`Link`: the changelog, with `rel="deprecation"` |
 | The endpoint is called on a version that does not include it | `404` with the error code `not-found` | — |
 
 Example responses for each situation:
